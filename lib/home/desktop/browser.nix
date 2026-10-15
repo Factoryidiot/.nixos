@@ -120,6 +120,15 @@
       "widget.use-xdg-desktop-portal.mime-handler" = 1;
       # To prevent duplicate entries in the Media Player widget or tray icon
       "media.hardwaremediakeys.enabled" = false;
+
+      # LAN and HTTP/HTTPS behavior (prevent force-upgrading local HTTP to HTTPS)
+      "dom.security.https_only_mode" = false;
+      "dom.security.https_first" = false;
+      "dom.security.https_first_schemeless" = false;
+      "dom.security.https_first_for_local" = false;
+      "dom.security.https_only_mode.upgrade_local" = false;
+      "security.insecure_field_warning.ignore_local_ip_address" = true;
+      "network.lna.local-network-to-localhost.skip-checks" = true;
     };
 
     policies = {
@@ -233,7 +242,11 @@
       # Media keys (prevent duplicate tray / OSD entries)
       "media.hardwaremediakeys.enabled" = false;
 
-      # LAN and Local Network Access (prevent force-upgrading LAN HTTP services to HTTPS)
+      # LAN and HTTP/HTTPS behavior (prevent force-upgrading local HTTP to HTTPS)
+      "dom.security.https_only_mode" = false;
+      "dom.security.https_first" = false;
+      "dom.security.https_first_schemeless" = false;
+      "dom.security.https_first_for_local" = false;
       "dom.security.https_only_mode.upgrade_local" = false;
       "security.insecure_field_warning.ignore_local_ip_address" = true;
       "network.lna.local-network-to-localhost.skip-checks" = true;
