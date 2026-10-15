@@ -232,6 +232,11 @@
 
       # Media keys (prevent duplicate tray / OSD entries)
       "media.hardwaremediakeys.enabled" = false;
+
+      # LAN and Local Network Access (prevent force-upgrading LAN HTTP services to HTTPS)
+      "dom.security.https_only_mode.upgrade_local" = false;
+      "security.insecure_field_warning.ignore_local_ip_address" = true;
+      "network.lna.local-network-to-localhost.skip-checks" = true;
     };
   };
 
