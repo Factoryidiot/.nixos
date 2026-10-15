@@ -12,6 +12,7 @@
   home.persistence."/persistent" = {
     directories = [
       ".config/chromium"
+      ".librewolf"
       ".mozilla"
     ];
   };
@@ -185,6 +186,52 @@
       DisableFirefoxStudies = true;
       DisableFirefoxAccounts = false; # Enable FirefoxAccounts
       DisplayBookmarksToolbar = "newtab"; # alternatives: "always" or "never"
+    };
+  };
+
+  programs.librewolf = {
+    enable = true;
+    policies = {
+      Certificates = {
+        Install = [
+          "/etc/ssl/certs/ca-certificates.crt"
+        ];
+      };
+      AppAutoUpdate = false;
+      BackgroundAppUpdate = false;
+      DontCheckDefaultBrowser = true;
+      HardwareAcceleration = true;
+      DefaultDownloadDirectory = "$HOME/Downloads";
+    };
+    settings = {
+      # Certificate trust
+      "security.enterprise_roots.enabled" = true;
+
+      # Hardware acceleration & Wayland
+      "gfx.webrender.all" = true;
+      "layers.acceleration.force-enabled" = true;
+      "media.hardware-video-decoding.enabled" = true;
+      "media.hardware-video-decoding.force-enabled" = true;
+      "media.ffmpeg.vaapi.enabled" = true;
+      "widget.dmabuf.force-enabled" = true;
+      "media.av1.enabled" = true;
+      "widget.use-xdg-desktop-portal.file-picker" = 1;
+      "widget.use-xdg-desktop-portal.mime-handler" = 1;
+
+      # Dark theme & styling
+      "ui.systemUsesDarkTheme" = true;
+      "widget.content.allow-gtk-dark-theme" = true;
+
+      # WebGL (avoids breaking maps, interactive 3D, and web media)
+      "webgl.disabled" = false;
+
+      # Ephemeral browsing & Firefox Sync isolation
+      "identity.fxaccounts.enabled" = false;
+      "privacy.clearOnShutdown.history" = true;
+      "privacy.clearOnShutdown.cookies" = true;
+
+      # Media keys (prevent duplicate tray / OSD entries)
+      "media.hardwaremediakeys.enabled" = false;
     };
   };
 
