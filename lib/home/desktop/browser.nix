@@ -231,8 +231,12 @@
       "ui.systemUsesDarkTheme" = true;
       "widget.content.allow-gtk-dark-theme" = true;
 
-      # WebGL (avoids breaking maps, interactive 3D, and web media)
+      # WebGL & Canvas Acceleration
       "webgl.disabled" = false;
+      "webgl.force-enabled" = true;
+
+      # Allow Canvas extraction & WebGL for interactive platforms (pwn.college, CTFs)
+      "privacy.resistFingerprinting.exemptedDomains" = "*.pwn.college,pwn.college";
 
       # Ephemeral browsing & Firefox Sync isolation
       "identity.fxaccounts.enabled" = false;
