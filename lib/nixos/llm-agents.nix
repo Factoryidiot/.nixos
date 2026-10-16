@@ -11,6 +11,8 @@ in
   environment.systemPackages = with pkgs.llm-agents; [
     antigravity-cli
     openspec # Spec-Driven Development Framework
+    openspecui # Visual interface for spec-driven development
+    pi # Minimal terminal-based AI coding agent with multi-model support
   ];
 
   #+----- Impermanence Persistence -------------
@@ -19,6 +21,7 @@ in
     users.${username} = {
       directories = [
         ".gemini"
+        ".pi"
       ];
     };
   };
