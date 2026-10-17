@@ -37,6 +37,7 @@ in
   hardware.cpu.amd.updateMicrocode = true;
 
   hardware.nvidia = {
+    open = true;
     powerManagement.finegrained = false;
     prime = {
       amdgpuBusId = "PCI:65:0:0";
@@ -77,7 +78,7 @@ in
     enable = true;
     settings = {
       Coredump = {
-        Storage = "persistent";
+        Storage = "external";
         Compress = "yes";
         ProcessSizeMax = "1G";
         ExternalSizeMax = "1G";
