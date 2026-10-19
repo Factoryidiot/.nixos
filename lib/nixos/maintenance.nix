@@ -34,6 +34,12 @@ in
     };
   };
 
+  # Prevent nix-gc from immediately triggering upon wake if a scheduled run was missed during sleep
+  systemd.timers.nix-gc.timerConfig = {
+    Persistent = lib.mkForce false;
+    RandomizedDelaySec = lib.mkForce "1h";
+  };
+
   #+----- Impermanence Persistence -------------
   # Modular persistence: persist systemd timer timestamps across boots
   environment.persistence."/persistent" = {
