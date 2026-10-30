@@ -9,13 +9,17 @@ let
   system = pkgs.stdenv.hostPlatform.system;
   #pkgs-unstable = inputs.nixpkgs-unstable.legacyPackages.${pkgs.stdenv.hostPlatform.system};
   pkgs-unstable = inputs.nixpkgs-unstable.legacyPackages.${system};
+  hyprlockPkg =
+    if inputs ? hyprlock && inputs.hyprlock ? packages && inputs.hyprlock.packages ? ${system}
+    then inputs.hyprlock.packages.${system}.hyprlock
+    else pkgs-unstable.hyprlock;
 in
 {
 
   # This makes them available as system daemons managed by NixOS.
   programs.hyprlock = {
     enable = true;
-    package = pkgs-unstable.hyprlock;
+    package = hyprlockPkg;
   };
 
   # Prevent NixOS module from generating a systemd user drop-in that restricts PATH
@@ -37,10 +41,10 @@ in
   };
 
   # Install core Hyprland-related packages system-wide
-  environment.systemPackages = with pkgs-unstable; [
-    hyprpaper
-    hyprlock
-    hypridle
+  environment.systemPackages = [
+    pkgs-unstable.hyprpaper
+    hyprlockPkg
+    pkgs-unstable.hypridle
   ];
 
 }
