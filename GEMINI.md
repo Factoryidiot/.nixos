@@ -75,6 +75,21 @@ Adherence to these guidelines is crucial for maintaining the quality and consist
   - To add a package to the system, add it to the `environment.systemPackages` list in a relevant module in `/lib/nixos`.
   - To add a package to a user's profile, add it to the `home.packages` list in a relevant module in `/lib/home`.
 
+### Desktop Upgrades & Kernel Decoupling
+
+- **Kernel Preference:** The system defaults to the `zen` kernel.
+- **Selective Desktop Updates:** Hyprland, Aquamarine, Hyprlock, and Quickshell should be kept on bleeding-edge upstream releases. When upstream `nixpkgs` kernel bumps break out-of-tree drivers (e.g. `nvidia-open`), do NOT run a blanket `nix flake update`. Selectively update desktop flake inputs:
+  ```bash
+  nix flake lock --update-input hyprland --update-input hyprlock --update-input quickshell
+  ```
+
+### Hyprland & Session Lock Guidelines (Hybrid AMD + NVIDIA)
+
+- **Multi-Monitor Lock Coverage:** In `hyprlock.conf`, always set `monitor = ` (empty) or define explicit blocks for all active outputs. Never restrict widgets to `eDP-1` alone when external dGPU outputs (`HDMI-A-1`) are connected, as unconfigured lock surfaces cause `ext-session-lock-v1` DRM pageflip stalls.
+- **Zero Screencopy Blur on Wake:** Keep `blur_passes = 0` in `hyprlock.conf` to load background wallpapers directly without performing live GPU framebuffer captures (`screencopy`) across hybrid adapters during dGPU wake.
+- **Disable Lock Animations:** Keep `animations { enabled = false }` in `hyprlock.conf` to eliminate post-auth fade-out EGL surface destruction races on NVIDIA drivers.
+- **Emergency Session Recovery:** Maintain `misc.allow_session_lock_restore = true` in Hyprland and map `CTRL + ALT + Delete` with `{ locked = true }` executing `loginctl unlock-session || pkill -USR1 hyprlock` to recover any frozen lock screen without a TTY switch.
+
 ### Adding New Applications and Configurations
 
 1.  **Dotfiles:** Add the new application's configuration file(s) to your *external* `~/.dotfiles` repository. This repository should be kept separate from `~/.nixos`.
