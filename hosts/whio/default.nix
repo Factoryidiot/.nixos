@@ -56,11 +56,13 @@ in
     '';
     kernel.sysctl = {
       "vm.vfs_cache_pressure" = 50;
-      "vm.swappiness" = 10;
+      "vm.swappiness" = 30;
       "vm.dirty_background_ratio" = 5;
       "vm.dirty_ratio" = 10;
       "kernel.sysrq" = 1;
       "kernel.hung_task_timeout_secs" = 30;
+      "fs.inotify.max_user_watches" = 524288;
+      "fs.inotify.max_user_instances" = 8192;
     };
   };
 
