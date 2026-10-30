@@ -61,10 +61,10 @@ in
         ".pki"
 
         # cloud native
-        {
-          directory = ".aws";
-          mode = "0700";
-        }
+        #{
+        #  directory = ".aws";
+        #  mode = "0700";
+        #}
 
         #+----- Browser --------------------------
         ".config/Bitwarden"
