@@ -20,6 +20,7 @@ in
     gamescope
     libstrangle # Framerate limiter
     opentrack
+    protonplus
     steam
     vkbasalt
 
@@ -50,12 +51,14 @@ in
   programs.gamemode.enable = true;
 
   #+----- Impermanence Persistence -------------
-  # Modular persistence: when this gaming module is included, persist Steam data and libraries.
+  # Modular persistence: when this gaming module is included, persist Steam data, libraries, and ProtonPlus.
   environment.persistence."/persistent" = {
     users.${username} = {
       directories = [
         ".steam"
         ".local/share/Steam"
+        ".config/com.vysp3r.ProtonPlus"
+        ".local/share/com.vysp3r.ProtonPlus"
       ];
     };
   };
