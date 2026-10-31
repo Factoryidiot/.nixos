@@ -87,8 +87,9 @@ Adherence to these guidelines is crucial for maintaining the quality and consist
 
 - **Multi-Monitor Lock Coverage:** In `hyprlock.conf`, always set `monitor = ` (empty) or define explicit blocks for all active outputs. Never restrict widgets to `eDP-1` alone when external dGPU outputs (`HDMI-A-1`) are connected, as unconfigured lock surfaces cause `ext-session-lock-v1` DRM pageflip stalls.
 - **Zero Screencopy Blur on Wake:** Keep `blur_passes = 0` in `hyprlock.conf` to load background wallpapers directly without performing live GPU framebuffer captures (`screencopy`) across hybrid adapters during dGPU wake.
-- **Disable Lock Animations:** Keep `animations { enabled = false }` in `hyprlock.conf` to eliminate post-auth fade-out EGL surface destruction races on NVIDIA drivers.
-- **Emergency Session Recovery:** Maintain `misc.allow_session_lock_restore = true` in Hyprland and map `CTRL + ALT + Delete` with `{ locked = true }` executing `loginctl unlock-session || pkill -USR1 hyprlock` to recover any frozen lock screen without a TTY switch.
+- **Disable Lock Animations & Immediate Render:** Keep `animations { enabled = false }` and configure `general { immediate_render = true; no_fade_in = true; no_fade_out = true; }` in `hyprlock.conf` to eliminate post-auth fade-out EGL surface destruction races and display wake rendering stalls on NVIDIA drivers.
+- **Lock Process Isolation & CGroup Hardening:** In `lock-screen`, invoke `hyprlock` via `systemd-run --user --scope` and set `KillMode = "process"` in `systemd.user.services.hypridle` so service lifecycles never terminate `hyprlock`. Never execute `systemctl restart hypridle` inside `hypridle.conf` resume hooks (`after_sleep_cmd`), as doing so kills active lock screens and breaks sleep inhibitor tracking.
+- **Emergency Session Recovery:** Maintain `misc.allow_session_lock_restore = true` in Hyprland and map `CTRL + ALT + Delete` with `{ locked = true }` executing `hyprctl --instance 0 eval 'hl.clear_crashed_lockscreen()' || loginctl unlock-session || pkill -USR1 hyprlock` to recover any frozen lock screen without a TTY switch.
 
 ### Adding New Applications and Configurations
 

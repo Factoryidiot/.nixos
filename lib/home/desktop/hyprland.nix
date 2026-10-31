@@ -21,6 +21,7 @@
       PartOf = [ "graphical-session.target" ];
     };
     Service = {
+      KillMode = "process";
       Environment = [
         "PATH=${config.home.homeDirectory}/.dotfiles/bin:${config.home.profileDirectory}/bin:/run/wrappers/bin:/run/current-system/sw/bin"
       ];
