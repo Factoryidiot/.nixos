@@ -8,6 +8,26 @@ let
   system = pkgs.stdenv.hostPlatform.system;
   unstable-asusctl = inputs.nixpkgs-unstable.legacyPackages.${system}.asusctl;
   unstable-supergfxctl = inputs.nixpkgs-unstable.legacyPackages.${system}.supergfxctl;
+
+  # WORKAROUND(asusd-aura-no-resume): asusd comments out its resume task upstream,
+  # so re-apply the current LED mode and brightness after sleep via DBus.
+  auraReapply = pkgs.writeShellApplication {
+    name = "aura-reapply";
+    runtimeInputs = with pkgs; [ coreutils gnugrep systemd ];
+    text = ''
+      sleep 2
+      aura=$(busctl --system --list tree xyz.ljones.Asusd 2>/dev/null | grep '^/xyz/ljones/aura/' | head -n1 || true)
+      if [ -z "$aura" ]; then
+        exit 0
+      fi
+      brightness=$(busctl --system get-property xyz.ljones.Asusd "$aura" xyz.ljones.Aura Brightness 2>/dev/null | cut -d' ' -f2 || true)
+      mode=$(busctl --system get-property xyz.ljones.Asusd "$aura" xyz.ljones.Aura LedMode 2>/dev/null | cut -d' ' -f2 || true)
+      if [ -n "$brightness" ] && [ "$brightness" != "0" ] && [ -n "$mode" ]; then
+        busctl --system set-property xyz.ljones.Asusd "$aura" xyz.ljones.Aura LedMode u "$mode" >/dev/null 2>&1 || true
+        busctl --system set-property xyz.ljones.Asusd "$aura" xyz.ljones.Aura Brightness u "$brightness" >/dev/null 2>&1 || true
+      fi
+    '';
+  };
 in
 {
 
@@ -50,6 +70,16 @@ in
 
   services.supergfxd.enable = lib.mkDefault false;
 
+  # WORKAROUND(asusd-aura-no-resume): re-apply keyboard backlight on wake
+  powerManagement.resumeCommands = "${auraReapply}/bin/aura-reapply || true";
+
+  # WORKAROUND(asus-shutdown-no-restart): asus-shutdown defers exit until real shutdown,
+  # so nixos-rebuild switch timeouts and fails if systemd restarts it on switch.
+  systemd.services.asus-shutdown = {
+    restartIfChanged = false;
+    stopIfChanged = false;
+  };
+
   #+----- Impermanence Persistence -------------
   # Modular persistence: persist ROG laptop charge limit, lighting, and fan profiles
   environment.persistence."/persistent" = {
@@ -59,3 +89,4 @@ in
   };
 
 }
+

@@ -1,0 +1,41 @@
+{
+  "_comment": "Registry of temporary workarounds in this flake. Every entry has a matching WORKAROUND(<id>) tag in the configuration. When upstream issues are fixed, follow the removal instructions.",
+  "workarounds": [
+    {
+      "id": "asus-shutdown-no-restart",
+      "title": "asus-shutdown.service is not restarted or stopped on nixos-rebuild switch",
+      "files": ["lib/nixos/asus.nix"],
+      "since": "2026-11-01",
+      "reason": "asusctl ships asus-shutdown.service with SendSIGKILL=no and the daemon defers SIGTERM until actual shutdown.target. During nixos-rebuild switch, systemd attempts to restart it and times out, causing the rebuild switch to fail with an error.",
+      "upstream": "https://gitlab.com/asus-linux/asusctl",
+      "remove": "Delete systemd.services.asus-shutdown from lib/nixos/asus.nix."
+    },
+    {
+      "id": "asusd-aura-no-resume",
+      "title": "Keyboard LED mode and brightness re-applied after resume",
+      "files": ["lib/nixos/asus.nix"],
+      "since": "2026-11-01",
+      "reason": "asusd's AuraZbus::start_tasks has its resume handler commented out upstream, so nothing re-sends the LED mode or brightness after system sleep. A lightweight DBus call on resume restores keyboard lighting.",
+      "upstream": "https://gitlab.com/asus-linux/asusctl",
+      "remove": "Delete auraReapply and powerManagement.resumeCommands from lib/nixos/asus.nix."
+    },
+    {
+      "id": "nvidia-rtd3-evo-deadlock",
+      "title": "Explicitly disable Runtime D3 (RTD3) on Ada Lovelace dGPU driving HDMI",
+      "files": ["lib/nixos/nvidia.nix"],
+      "since": "2026-10-31",
+      "reason": "On Ada Lovelace notebook GPUs (RTX 4070), the driver defaults to fine-grained RTD3 (0x02). When driving external monitors directly via the dGPU (HDMI-A-1 on whio), entering RTD3 stalls the EVO pushbuffer (nvWriteGpEntry deadlock) and freezes display wake.",
+      "upstream": "https://github.com/NVIDIA/open-gpu-kernel-modules/issues/1289",
+      "remove": "Remove NVreg_DynamicPowerManagement=0x00 from boot.extraModprobeConfig in lib/nixos/nvidia.nix."
+    },
+    {
+      "id": "hyprlock-cgroup-kill",
+      "title": "Isolate hyprlock from hypridle control group and set KillMode=process",
+      "files": ["lib/home/desktop/hyprland.nix", "bin/lock-screen"],
+      "since": "2026-11-01",
+      "reason": "When hyprlock was spawned directly by lock-screen from hypridle, any restart or stop of hypridle.service sent SIGTERM to hyprlock. Hyprland 0.56+ strictly enforces ext-session-lock-v1, triggering a red crashed-lockscreen screen when hyprlock exits while locked.",
+      "upstream": "https://github.com/hyprwm/hyprlock",
+      "remove": "Remove KillMode=process from systemd.user.services.hypridle in lib/home/desktop/hyprland.nix."
+    }
+  ]
+}
