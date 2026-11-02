@@ -34,10 +34,12 @@ in
     # Deja replaces zsh-autosuggestions; disable to prevent conflicts
     autosuggestion.enable = lib.mkForce false;
 
-    initContent = ''
+    sessionVariables = {
       # Move Deja alternatives cycling to Ctrl+N so fzf-tab keeps Tab
-      export DEJA_CYCLE_KEY='^N'
-    '';
+      DEJA_CYCLE_KEY = "^N";
+      # Move Deja toggle to Ctrl+X Ctrl+T so Ctrl+X prefix remains free for Ctrl+X Ctrl+E
+      DEJA_TOGGLE_KEY = "^X^T";
+    };
 
     zplug.plugins = [
       { name = "Giammarco-Ferranti/deja"; }

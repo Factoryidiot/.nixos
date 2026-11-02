@@ -46,13 +46,28 @@
     };
 
     initContent = ''
-      # Edit current command line in $EDITOR (nvim) via Ctrl+X Ctrl+E (or 'v' in vi mode)
+      # Edit current command line in $EDITOR (nvim)
       autoload -Uz edit-command-line
       zle -N edit-command-line
+
+      # Remove any single-key '^X' binding that would swallow Ctrl+X prefix
+      bindkey -r '^X' 2>/dev/null || true
+      bindkey -r -M viins '^X' 2>/dev/null || true
+
+      # Main / Emacs / Vi-insert keymaps (Ctrl+X Ctrl+E, Ctrl+X e, or Alt+E)
       bindkey '^X^E' edit-command-line
       bindkey '^x^e' edit-command-line
+      bindkey '^Xe' edit-command-line
+      bindkey '^[e' edit-command-line
+      bindkey -M viins '^X^E' edit-command-line
+      bindkey -M viins '^x^e' edit-command-line
+      bindkey -M viins '^Xe' edit-command-line
+      bindkey -M viins '^[e' edit-command-line
+
+      # Vi command mode ('v', Ctrl+X Ctrl+E, or Alt+E)
       bindkey -M vicmd 'v' edit-command-line
       bindkey -M vicmd '^X^E' edit-command-line
+      bindkey -M vicmd '^[e' edit-command-line
     '';
 
     zplug = {
