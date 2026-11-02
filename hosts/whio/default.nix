@@ -58,7 +58,7 @@ in
     '';
     kernelParams = [
       "split_lock_detect=off"
-      "video=HDMI-A-1:2560x1440@100D"
+      "video=HDMI-A-1:e"
     ];
     kernel.sysctl = {
       "vm.vfs_cache_pressure" = 50;
