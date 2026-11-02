@@ -1,5 +1,6 @@
 # ./hosts/whio/default.nix
-{ specialArgs
+{ pkgs
+, specialArgs
 , ...
 }:
 let
@@ -55,7 +56,10 @@ in
     extraModprobeConfig = ''
       options iwlwifi disable_11ax=Y
     '';
-    kernelParams = [ "split_lock_detect=off" ];
+    kernelParams = [
+      "split_lock_detect=off"
+      "video=HDMI-A-1:2560x1440@100D"
+    ];
     kernel.sysctl = {
       "vm.vfs_cache_pressure" = 50;
       "vm.swappiness" = 30;
@@ -142,6 +146,8 @@ in
         ACTION=="add|change", SUBSYSTEM=="pci", KERNEL=="0000:00:01.1", ATTR{power/wakeup}="disabled"
         # Force NVIDIA dGPU (0000:01:00.0) power control to "on" to prevent runtime D3 sleep while driving HDMI display
         ACTION=="add|change", SUBSYSTEM=="pci", KERNEL=="0000:01:00.0", ATTR{power/control}="on"
+        # Force HDMI connector status to "on" and grant video group write access for display wake recovery
+        ACTION=="add|change", SUBSYSTEM=="drm", KERNEL=="card[0-9]*-HDMI-A-[0-9]*", ATTR{status}="on", RUN+="${pkgs.coreutils}/bin/chgrp video /sys%p/status", RUN+="${pkgs.coreutils}/bin/chmod 0664 /sys%p/status"
       '';
     };
   };
