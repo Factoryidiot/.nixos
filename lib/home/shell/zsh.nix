@@ -45,6 +45,16 @@
       crash-cores = "coredumpctl list -n 10";
     };
 
+    initContent = ''
+      # Edit current command line in $EDITOR (nvim) via Ctrl+X Ctrl+E (or 'v' in vi mode)
+      autoload -Uz edit-command-line
+      zle -N edit-command-line
+      bindkey '^X^E' edit-command-line
+      bindkey '^x^e' edit-command-line
+      bindkey -M vicmd 'v' edit-command-line
+      bindkey -M vicmd '^X^E' edit-command-line
+    '';
+
     zplug = {
       enable = true;
       zplugHome = "${config.programs.zsh.dotDir}/.zplug";
