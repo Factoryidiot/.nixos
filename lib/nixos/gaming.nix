@@ -38,6 +38,7 @@ in
   hardware.xpadneo.enable = true;
   hardware.steam-hardware.enable = true;
   hardware.uinput.enable = true;
+  users.users.${username}.extraGroups = [ "uinput" ];
 
   programs.steam = {
     enable = true;

@@ -70,6 +70,18 @@ in
 
   services.supergfxd.enable = lib.mkDefault false;
 
+  # M4 hardware key (KEY_PROG1 = 148 / Armoury Crate / TUF logo key): cycle Aura keyboard LED modes
+  services.actkbd = {
+    enable = true;
+    bindings = [
+      {
+        keys = [ 148 ];
+        events = [ "key" ];
+        command = "${unstable-asusctl}/bin/asusctl aura effect --next-mode";
+      }
+    ];
+  };
+
   # WORKAROUND(asusd-aura-no-resume): re-apply keyboard backlight on wake
   powerManagement.resumeCommands = "${auraReapply}/bin/aura-reapply || true";
 

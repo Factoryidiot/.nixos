@@ -29,6 +29,7 @@ in
     ../../lib/nixos/multimedia.nix
     ../../lib/nixos/nvidia.nix
     ../../lib/nixos/secureboot.nix
+    ../../lib/nixos/thunderbolt.nix
     ../../lib/nixos/xdg.nix
     ../../lib/nixos/virt.nix
     ../../lib/nixos/zram.nix
@@ -54,11 +55,12 @@ in
     extraModprobeConfig = ''
       options iwlwifi disable_11ax=Y
     '';
+    kernelParams = [ "split_lock_detect=off" ];
     kernel.sysctl = {
       "vm.vfs_cache_pressure" = 50;
       "vm.swappiness" = 30;
-      "vm.dirty_background_ratio" = 5;
-      "vm.dirty_ratio" = 10;
+      "vm.dirty_background_bytes" = 67108864; # 64MB
+      "vm.dirty_bytes" = 268435456; # 256MB
       "kernel.sysrq" = 1;
       "kernel.hung_task_timeout_secs" = 30;
       "fs.inotify.max_user_watches" = 524288;
@@ -162,6 +164,7 @@ in
       extraGroups = [
         "input"
         "network"
+        "uinput"
         "users"
         "video"
         "wheel"
