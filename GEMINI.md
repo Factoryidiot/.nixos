@@ -107,6 +107,8 @@ Adherence to these guidelines is crucial for maintaining the quality and consist
 - **Native System Tray Menus:** Keep `//@ pragma UseQApplication` at the top of `shell.qml` so Qt initializes in `QApplication` mode. Delegate tray context menus to `modelData.display(window, x, y)` for native platform submenus (e.g., Steam game lists, Bitwarden).
 - **Hyprland IPC:** Use standard socket dispatcher strings with `Hyprland.dispatch("workspace <id>")` instead of Lua API wrappers.
 - **Qt & GTK Styling:** Ensure `qt.platformTheme.name = "gtk"` and `pkgs.nordic` are configured in Home Manager so native Qt popup menus inherit the system Nord dark palette.
+- **Idle & Session Lifecycle Orchestration:** Use Quickshell's native Wayland `IdleMonitor` in `modules/IdleService.qml` to sequence screensaver, session lock (`hyprlock`), and power states without external idle daemon (`hypridle`) race conditions. When the screensaver window maps, a 3-second launch grace period ignores compositor active feedback to prevent premature termination.
+
 
 ### Secrets Management
 

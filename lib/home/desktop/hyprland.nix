@@ -13,20 +13,9 @@
   # Disabled: background hyprsunset pushes CTM updates on clock sync/wake, which
   # triggers an EVO pushbuffer deadlock in nvidia-modeset when driving HDMI-A-1.
   services.hyprsunset.enable = false;
-  services.hypridle.enable = true;
+  # Idle management migrated to Quickshell IdleService (Omarchy lifecycle)
+  services.hypridle.enable = false;
 
-  systemd.user.services.hypridle = {
-    Unit = {
-      After = [ "graphical-session.target" ];
-      PartOf = [ "graphical-session.target" ];
-    };
-    Service = {
-      KillMode = "process";
-      Environment = [
-        "PATH=${config.home.homeDirectory}/.dotfiles/bin:${config.home.profileDirectory}/bin:/run/wrappers/bin:/run/current-system/sw/bin"
-      ];
-    };
-  };
 
   # Link the configuration file from your dotfiles directory
   xdg.configFile = {
