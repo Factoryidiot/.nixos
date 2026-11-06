@@ -34,6 +34,7 @@
 
     #+----- Other desktop dependencies -----------
     brightnessctl # Brightness control
+    hyprsunset # Blue-light filter utility for Hyprland
     imagemagick # CLI image manipulation suite
     libinput # Input device library
     libnotify
