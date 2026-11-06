@@ -58,81 +58,108 @@ in
       RemainAfterExit = true;
     };
     script = ''
-            until ${pkgs.incus}/bin/incus info >/dev/null 2>&1; do sleep 1; done
+                  until ${pkgs.incus}/bin/incus info >/dev/null 2>&1; do sleep 1; done
 
-            if ! ${pkgs.incus}/bin/incus list --format csv -c n | grep -qx "${containerName}"; then
-              ${pkgs.incus}/bin/incus init images:debian/12/cloud ${containerName} --profile default
-            fi
+                  if ! ${pkgs.incus}/bin/incus list --format csv -c n | grep -qx "${containerName}"; then
+                    ${pkgs.incus}/bin/incus init images:debian/12/cloud ${containerName} --profile default
+                  fi
 
-            ${pkgs.incus}/bin/incus config set ${containerName} volatile.eth0.hwaddr ${hostMAC}
+                  ${pkgs.incus}/bin/incus config set ${containerName} volatile.eth0.hwaddr ${hostMAC}
 
-            ${pkgs.incus}/bin/incus config set ${containerName} user.user-data - < ${cloudConfig}
-            ${pkgs.incus}/bin/incus start ${containerName} || true
+                  ${pkgs.incus}/bin/incus config set ${containerName} user.user-data - < ${cloudConfig}
+                  ${pkgs.incus}/bin/incus start ${containerName} || true
 
-            # --- WAIT FOR INSTALLATION ---
-            echo "Waiting for Pi-hole installation to create the 'pihole' user..."
-            iteration=0
-            until ${pkgs.incus}/bin/incus exec ${containerName} -- id -u pihole >/dev/null 2>&1; do
-              iteration=$((iteration+1))
-              if [ $iteration -gt 300 ]; then
-                echo "Pi-hole installation timed out after 5 minutes."
-                exit 1
-              fi
-              sleep 2
-            done
+                  # --- WAIT FOR INSTALLATION ---
+                  echo "Waiting for Pi-hole installation to create the 'pihole' user..."
+                  iteration=0
+                  until ${pkgs.incus}/bin/incus exec ${containerName} -- id -u pihole >/dev/null 2>&1; do
+                    iteration=$((iteration+1))
+                    if [ $iteration -gt 300 ]; then
+                      echo "Pi-hole installation timed out after 5 minutes."
+                      exit 1
+                    fi
+                    sleep 2
+                  done
 
-            ${pkgs.incus}/bin/incus exec ${traefikContainer} -- mkdir -p /etc/traefik/conf.d
+                  ${pkgs.incus}/bin/incus exec ${traefikContainer} -- mkdir -p /etc/traefik/conf.d
 
-            ${pkgs.incus}/bin/incus exec ${traefikContainer} -- sh -c "cat <<'EOF' > /etc/traefik/conf.d/pihole.yml
-      http:
-        routers:
-          pihole:
-            rule: \"Host(\`pihole.lan\`)\"
-            service: pihole-service
-            entryPoints:
-              - websecure
-            tls:
-              certResolver: stepca
-            middlewares:
-              - pihole-redirect
+                  ${pkgs.incus}/bin/incus exec ${traefikContainer} -- sh -c "cat <<'EOF' > /etc/traefik/conf.d/pihole.yml
+            http:
+              routers:
+                pihole:
+                  rule: \"Host(\`pihole.lan\`)\"
+                  service: pihole-service
+                  entryPoints:
+                    - websecure
+                  tls:
+                    certResolver: stepca
+                  middlewares:
+                    - pihole-redirect
 
-        middlewares:
-          pihole-redirect:
-            redirectRegex:
-              regex: \"^https://pihole.lan/$\"
-              replacement: \"https://pihole.lan/admin/\"
+              middlewares:
+                pihole-redirect:
+                  redirectRegex:
+                    regex: \"^https://pihole.lan/$\"
+                    replacement: \"https://pihole.lan/admin/\"
 
-        services:
-          pihole-service:
-            loadBalancer:
-              servers:
-                - url: \"http://${hostIP}\"
-      EOF"
+              services:
+                pihole-service:
+                  loadBalancer:
+                    servers:
+                      - url: \"http://${hostIP}\"
+            EOF"
 
-            ${pkgs.incus}/bin/incus exec ${containerName} -- mkdir -p /etc/pihole
+                  ${pkgs.incus}/bin/incus exec ${containerName} -- mkdir -p /etc/pihole
 
-            ${pkgs.incus}/bin/incus exec ${containerName} -- sh -c "cat <<'EOF' > /etc/pihole/setupVars.conf
-      PIHOLE_INTERFACE=eth0
-      PIHOLE_DNS_1=${unboundIP}#53
-      PIHOLE_DNS_2=no
-      DNS_FQDN_REQUIRED=true
-      DNS_BOGUS_PRIV=true
-      DNSSEC=true
-      QUERY_LOGGING=true
-      INSTALL_WEB_INTERFACE=true
-      INSTALL_WEB_SERVER=true
-      LIGHTTPD_ENABLED=true
-      CACHE_SIZE=10000
-      EOF"
+                  ${pkgs.incus}/bin/incus exec ${containerName} -- sh -c "cat <<'EOF' > /etc/pihole/setupVars.conf
+            PIHOLE_INTERFACE=eth0
+            PIHOLE_DNS_1=${unboundIP}#53
+            DNS_FQDN_REQUIRED=true
+            DNS_BOGUS_PRIV=true
+            DNSSEC=true
+            QUERY_LOGGING=true
+            INSTALL_WEB_INTERFACE=true
+            INSTALL_WEB_SERVER=true
+            LIGHTTPD_ENABLED=true
+            CACHE_SIZE=10000
+            EOF"
 
-            ${pkgs.incus}/bin/incus exec ${containerName} -- chown -R pihole:pihole /etc/pihole
+                  ${pkgs.incus}/bin/incus exec ${containerName} -- chown -R pihole:pihole /etc/pihole
 
-            # Configure wildcard .lan DNS resolution to Traefik proxy
-            ${pkgs.incus}/bin/incus exec ${containerName} -- pihole-FTL --config misc.dnsmasq_lines '["address=/lan/172.16.1.201"]' || true
+                  # Configure upstream DNS resolver, core records, and wildcard .lan DNS resolution to Traefik proxy
+                  ${pkgs.incus}/bin/incus exec ${containerName} -- pihole-FTL --config dns.upstreams '["${unboundIP}#53"]' || true
+                  ${pkgs.incus}/bin/incus exec ${containerName} -- pihole-FTL --config misc.dnsmasq_lines '["address=/lan/172.16.1.201"]' || true
+                  ${pkgs.incus}/bin/incus exec ${containerName} -- pihole-FTL --config dns.hosts '["172.16.1.201 tahi.lan", "172.16.1.201 pihole.lan", "172.16.1.201 traefik.lan", "172.16.1.201 grafana.lan", "172.16.1.201 ca.lan", "172.16.1.201 incus.lan", "172.16.1.201 jellyfin.lan", "172.16.1.201 sabnzbd.lan", "172.16.1.201 sonarr.lan", "172.16.1.201 radarr.lan", "172.16.1.201 prowlarr.lan", "172.16.1.201 bazarr.lan", "172.16.1.201 qbit.lan"]' || true
 
-            ${pkgs.incus}/bin/incus exec ${containerName} -- pihole restartdns
+                  # Configure webserver to listen on port 80 and permit domain pihole.lan
+                  ${pkgs.incus}/bin/incus exec ${containerName} -- pihole-FTL --config webserver.port "80o,8080o,443os,[::]:80o,[::]:8080o,[::]:443os" || true
+                  ${pkgs.incus}/bin/incus exec ${containerName} -- pihole-FTL --config webserver.domain "pihole.lan" || true
 
-            ${pkgs.incus}/bin/incus exec ${traefikContainer} -- killall -HUP traefik || true
+                  # Ensure curated adlists and cloaking wildcard rules are present in gravity database
+                  ${pkgs.incus}/bin/incus exec ${containerName} -- python3 -c "
+      import sqlite3
+      conn = sqlite3.connect('/etc/pihole/gravity.db')
+      c = conn.cursor()
+      lists = [
+          ('https://big.oisd.nl', 'OISD Big'),
+          ('https://v.firebog.net/hosts/AdguardDNS.txt', 'Firebog AdguardDNS'),
+          ('https://v.firebog.net/hosts/Easyprivacy.txt', 'Firebog EasyPrivacy'),
+          ('https://raw.githubusercontent.com/anudeepND/blacklist/master/adservers.txt', 'Anudeep Adservers')
+      ]
+      for url, comment in lists:
+          c.execute('INSERT OR IGNORE INTO adlist (address, enabled, comment) VALUES (?, 1, ?)', (url, comment))
+          c.execute('SELECT id FROM adlist WHERE address = ?', (url,))
+          row = c.fetchone()
+          if row:
+              c.execute('INSERT OR IGNORE INTO adlist_by_group (adlist_id, group_id) VALUES (?, 0)', (row[0],))
+      conn.commit()
+      conn.close()
+      " || true
+                  ${pkgs.incus}/bin/incus exec ${containerName} -- pihole --wild html-load.com koalaglade.com teads.tv pangle.io playtika.com mergesigma.com slickstream.com || true
+
+                  ${pkgs.incus}/bin/incus exec ${containerName} -- pihole restartdns
+
+                  ${pkgs.incus}/bin/incus exec ${traefikContainer} -- killall -HUP traefik || true
 
     '';
   };

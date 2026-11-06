@@ -282,14 +282,17 @@ in
                 - url: \"http://${hostIP}:8085\"
       EOF"
 
-            # 7. Configure Pi-hole Local DNS for all arr domains
+            # 7. Configure Pi-hole Local DNS for all arr domains (supporting v5 and v6 paths)
             ${pkgs.incus}/bin/incus exec ${piholeContainer} -- sh -c "
               changed=0
+              mkdir -p /etc/pihole/hosts
               for domain in sabnzbd.lan sonarr.lan radarr.lan prowlarr.lan bazarr.lan qbit.lan; do
-                if ! grep -q \"\$domain\" /etc/pihole/custom.list 2>/dev/null; then
-                  echo '${traefikIP} '\"\$domain\" >> /etc/pihole/custom.list
-                  changed=1
-                fi
+                for target in /etc/pihole/custom.list /etc/pihole/hosts/custom.list; do
+                  if [ -d \$(dirname \"\$target\") ] && ! grep -q \"\$domain\" \"\$target\" 2>/dev/null; then
+                    echo '${traefikIP} '\"\$domain\" >> \"\$target\"
+                    changed=1
+                  fi
+                done
               done
               if [ \"\$changed\" -eq 1 ]; then
                 pihole reloaddns || true

@@ -16,7 +16,6 @@
   # Idle management migrated to Quickshell IdleService (Omarchy lifecycle)
   services.hypridle.enable = false;
 
-
   # Link the configuration file from your dotfiles directory
   xdg.configFile = {
     #+----- Main Hyprland configuration ----------
