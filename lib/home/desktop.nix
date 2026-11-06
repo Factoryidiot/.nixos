@@ -34,6 +34,7 @@
 
     #+----- Other desktop dependencies -----------
     brightnessctl # Brightness control
+    imagemagick # CLI image manipulation suite
     libinput # Input device library
     libnotify
     matugen # Material you color generation tool
