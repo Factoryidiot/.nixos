@@ -40,7 +40,6 @@
     matugen # Material you color generation tool
     swaybg # Basic wallpaper setter for fallback
     wayfreeze # Tool to freeze the screen of a Wayland compositor
-    waypaper # GUI wallpaper setter for Wayland-based window managers
 
     #+----- Security and Auth --------------------
     bitwarden-desktop # Secure and free password manager for all of your devices
