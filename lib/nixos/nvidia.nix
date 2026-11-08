@@ -15,7 +15,15 @@
       modesetting.enable = true;
       nvidiaSettings = true;
       open = lib.mkDefault false;
-      package = lib.mkDefault config.boot.kernelPackages.nvidiaPackages.stable;
+      package = lib.mkDefault (config.boot.kernelPackages.nvidiaPackages.stable.overrideAttrs (old: {
+        passthru = (old.passthru or { }) // {
+          open = old.passthru.open.overrideAttrs (openOld: {
+            patches = (openOld.patches or [ ]) ++ [
+              ./patches/nvidia-open-pr1286-difr-hang.patch
+            ];
+          });
+        };
+      }));
 
       # Nvidia power management.
       powerManagement = {
