@@ -16,6 +16,26 @@
   # Idle management migrated to Quickshell IdleService (Omarchy lifecycle)
   services.hypridle.enable = false;
 
+  # Delay-inhibited sleep lock: ensures session is securely locked before system suspend (lid-close, systemctl suspend)
+  systemd.user.services.sleep-lock = {
+    Unit = {
+      Description = "Lock session before suspend";
+      After = [ "graphical-session.target" ];
+      PartOf = [ "graphical-session.target" ];
+    };
+    Service = {
+      ExecStart = "${config.home.homeDirectory}/.dotfiles/bin/cmd-sleep-lock";
+      Restart = "always";
+      RestartSec = "1s";
+      Environment = [
+        "PATH=${config.home.homeDirectory}/.dotfiles/bin:${config.home.profileDirectory}/bin:/run/wrappers/bin:/run/current-system/sw/bin"
+      ];
+    };
+    Install = {
+      WantedBy = [ "graphical-session.target" ];
+    };
+  };
+
   # Link the configuration file from your dotfiles directory
   xdg.configFile = {
     #+----- Main Hyprland configuration ----------

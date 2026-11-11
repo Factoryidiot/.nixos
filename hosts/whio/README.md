@@ -56,7 +56,7 @@ The system uses a single encrypted NVMe drive partitioned with [`disko`](file://
 
 - **Target User:** `factory`
 - **Window Manager / Compositor:** Hyprland (Wayland)
-- **Status Bar & Launcher:** Waybar + Walker (Application & Clipboard Launcher)
+- **Status Bar & Launcher:** Quickshell (Application & Action Launcher, Native Notifications, Wayland Idle)
 - **Terminal Emulator:** Ghostty
 - **Shell:** Zsh with Powerlevel10k theme
 - **Kernel:** Linux Mainstream Kernel (`pkgs.linuxPackages_7_1`) with `amd_pstate=active`, `preempt=full`, and CachyOS/Zen performance tuning
