@@ -59,16 +59,26 @@ in
     kernelParams = [
       "split_lock_detect=off"
       "video=HDMI-A-1:e"
+      "preempt=full"
     ];
     kernel.sysctl = {
       "vm.vfs_cache_pressure" = 50;
-      "vm.swappiness" = 30;
+      "vm.swappiness" = 100;
       "vm.dirty_background_bytes" = 67108864; # 64MB
       "vm.dirty_bytes" = 268435456; # 256MB
+      "vm.max_map_count" = 2147483642;
+      "vm.page-cluster" = 0;
+      "vm.watermark_boost_factor" = 0;
+      "vm.watermark_scale_factor" = 125;
+      "vm.compaction_proactiveness" = 20;
       "kernel.sysrq" = 1;
       "kernel.hung_task_timeout_secs" = 30;
       "fs.inotify.max_user_watches" = 524288;
       "fs.inotify.max_user_instances" = 8192;
+      "net.core.default_qdisc" = "cake";
+      "net.ipv4.tcp_congestion_control" = "bbr";
+      "net.ipv4.tcp_fastopen" = 3;
+      "net.ipv4.tcp_slow_start_after_idle" = 0;
     };
   };
 

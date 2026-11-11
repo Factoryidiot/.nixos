@@ -24,12 +24,12 @@ in
   boot.loader.efi.canTouchEfiVariables = true;
   boot.loader.efi.efiSysMountPoint = "/boot";
   boot.loader.systemd-boot.enable = true;
-  boot.kernelPackages = pkgs.linuxPackages_zen;
+  boot.kernelPackages = pkgs.linuxPackages_7_1;
   boot.initrd.availableKernelModules = [ "nvme" "xhci_pci" "thunderbolt" "sd_mod" "usbhid" "usb_storage" ];
   boot.initrd.kernelModules = [ ];
   boot.initrd.systemd.enable = true;
   boot.kernelParams = [ "amd_pstate=active" "iommu=pt" "nmi_watchdog=1" ];
-  boot.kernelModules = [ "amdgpu" "kvm-amd" ];
+  boot.kernelModules = [ "amdgpu" "kvm-amd" "sch_cake" "tcp_bbr" ];
   boot.extraModulePackages = [ ];
   boot.tmp.cleanOnBoot = true; # clear /tmp on boot to get a stateless /tmp directory
   boot.supportedFilesystems = [
