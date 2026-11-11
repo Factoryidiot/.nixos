@@ -46,7 +46,10 @@ in
   i18n.defaultLocale = "en_NZ.UTF-8";
 
   networking = {
-    bridges."br0".interfaces = [ "enp2s0f0" ];
+    bridges = {
+      "br0".interfaces = [ "enp2s0f0" ];
+      "br-wan".interfaces = [ "enp2s0f1" ];
+    };
     defaultGateway = {
       address = "172.16.1.1";
       interface = "br0";
@@ -64,6 +67,8 @@ in
         macAddress = "d4:c9:ef:ce:e1:6e";
       };
       enp2s0f0.useDHCP = false;
+      enp2s0f1.useDHCP = false;
+      br-wan.useDHCP = false;
     };
     nameservers = [
       "1.1.1.2"
