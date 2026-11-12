@@ -164,13 +164,21 @@ in
 
   #+----- Sleep & Wakeup Management ------------
   powerManagement.powerDownCommands = ''
-    # Prevent NVIDIA PCIe bridge (GPP0) from waking the laptop on HDMI/display hotplug jitter
-    if grep -q "^GPP0.*\*enabled" /proc/acpi/wakeup; then
-      echo GPP0 > /proc/acpi/wakeup
-    fi
+    # Prevent PCIe bridges and USB controllers from immediately waking the laptop
+    # on HDMI hotplug jitter, Ethernet link down (r8169/GPP5), Wi-Fi deauth (GPP6), or wireless mouse sensor noise.
+    for dev in GPP0 GPP5 GPP6 GP11 XHC0 XHC1 XHC3 XHC4 NHI0; do
+      if grep -q "^$dev.*\*enabled" /proc/acpi/wakeup; then
+        echo "$dev" > /proc/acpi/wakeup
+      fi
+    done
     if [ -w /sys/bus/pci/devices/0000:00:01.1/power/wakeup ]; then
       echo disabled > /sys/bus/pci/devices/0000:00:01.1/power/wakeup
     fi
+    for usb_wakeup in /sys/bus/usb/devices/*/power/wakeup; do
+      if [ -w "$usb_wakeup" ]; then
+        echo disabled > "$usb_wakeup"
+      fi
+    done
   '';
 
   users = {
