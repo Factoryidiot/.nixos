@@ -77,7 +77,7 @@ Adherence to these guidelines is crucial for maintaining the quality and consist
 
 ### Desktop Upgrades & Kernel Decoupling
 
-- **Kernel Preference:** On hybrid AMD + NVIDIA desktop workstations (e.g., `whio`), use the mainstream kernel (`pkgs.linuxPackages_7_1` or `pkgs.linuxPackages`) tuned with dynamic preemption (`preempt=full`), modern EEVDF scheduling, and CachyOS/Zen VM and network sysctls rather than out-of-tree patched Zen kernels to maintain driver stability and eliminate modeset deadlocks.
+- **Kernel Preference:** On hybrid AMD + NVIDIA desktop workstations (e.g., `whio`), use the mainstream LTS kernel (`pkgs.linuxPackages`, currently 6.18.x) tuned with dynamic preemption (`preempt=full`), modern EEVDF scheduling, and CachyOS/Zen VM and network sysctls rather than short-lived intermediate kernels or out-of-tree patched Zen kernels to maintain long-term driver stability and eliminate modeset deadlocks.
 - **Selective Desktop Updates:** Hyprland, Aquamarine, Hyprlock, and Quickshell should be kept on bleeding-edge upstream releases. When upstream `nixpkgs` kernel bumps break out-of-tree drivers (e.g. `nvidia-open`), do NOT run a blanket `nix flake update`. Selectively update desktop flake inputs:
   ```bash
   nix flake lock --update-input hyprland --update-input hyprlock --update-input quickshell

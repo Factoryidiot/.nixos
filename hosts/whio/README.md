@@ -59,7 +59,7 @@ The system uses a single encrypted NVMe drive partitioned with [`disko`](file://
 - **Status Bar & Launcher:** Quickshell (Application & Action Launcher, Native Notifications, Wayland Idle)
 - **Terminal Emulator:** Ghostty
 - **Shell:** Zsh with Powerlevel10k theme
-- **Kernel:** Linux Mainstream Kernel (`pkgs.linuxPackages_7_1`) with `amd_pstate=active`, `preempt=full`, and CachyOS/Zen performance tuning
+- **Kernel:** Linux Mainstream LTS Kernel (`pkgs.linuxPackages`, 6.18.x) with `amd_pstate=active`, `preempt=full`, and CachyOS/Zen performance tuning
 - **Hardware Integration:**
   - `asusd` / `supergfxctl` for ASUS TUF power profiles and keyboard backlight control.
   - NVIDIA PRIME render offloading (`nvidia-offload` utility for discrete GPU tasks).
