@@ -63,7 +63,7 @@ Drive 2: /dev/sdb (~1 TB Storage HDD)
 
 - **Target User:** `dexter`
 - **Desktop Environment:** Hyprland (Wayland)
-- **Kernel:** Linux Zen Kernel (`pkgs.linuxPackages_zen`)
+- **Kernel:** Linux Mainstream LTS Kernel (`pkgs.linuxPackages`, 6.18.x) with `preempt=full` and CachyOS/Zen performance tuning
 - **Hardware Integration:**
   - `libsmbios` & `tlp` for Dell battery charging thresholds (`START_CHARGE_THRESH_BAT0 = 50`, `STOP_CHARGE_THRESH_BAT0 = 80`).
   - `thermald` active thermal management.

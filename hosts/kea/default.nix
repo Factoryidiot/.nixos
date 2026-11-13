@@ -55,11 +55,52 @@ in
     extraModprobeConfig = ''
       options iwlwifi disable_11ax=Y
     '';
+    kernelParams = [
+      "preempt=full"
+      "split_lock_detect=off"
+    ];
     kernel.sysctl = {
-      "vfs_cache_pressure" = 50;
-      "vm.swappiness" = 10;
-      "vm.dirty_background_ratio" = 5;
-      "vm.dirty_ratio" = 10;
+      "vm.vfs_cache_pressure" = 50;
+      "vm.swappiness" = 100;
+      "vm.dirty_background_bytes" = 67108864; # 64MB
+      "vm.dirty_bytes" = 268435456; # 256MB
+      "vm.max_map_count" = 2147483642;
+      "vm.page-cluster" = 0;
+      "vm.watermark_boost_factor" = 0;
+      "vm.watermark_scale_factor" = 125;
+      "vm.compaction_proactiveness" = 20;
+      "kernel.sysrq" = 1;
+      "kernel.hung_task_timeout_secs" = 30;
+      "fs.inotify.max_user_watches" = 524288;
+      "fs.inotify.max_user_instances" = 8192;
+      "net.core.default_qdisc" = "cake";
+      "net.ipv4.tcp_congestion_control" = "bbr";
+      "net.ipv4.tcp_fastopen" = 3;
+      "net.ipv4.tcp_slow_start_after_idle" = 0;
+    };
+  };
+
+  #+----- Logging & Crash Observability --------
+  services.journald.extraConfig = ''
+    Storage=persistent
+    SyncIntervalSec=1s
+    SystemMaxUse=1G
+    SystemKeepFree=10G
+    SystemMaxFileSize=100M
+    MaxRetentionSec=14day
+  '';
+
+  systemd.coredump = {
+    enable = true;
+    settings = {
+      Coredump = {
+        Storage = "external";
+        Compress = "yes";
+        ProcessSizeMax = "1G";
+        ExternalSizeMax = "1G";
+        MaxUse = "1G";
+        KeepFree = "10G";
+      };
     };
   };
 

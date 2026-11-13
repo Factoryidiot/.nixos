@@ -30,7 +30,7 @@ in
   boot.loader.efi.canTouchEfiVariables = true;
   boot.loader.efi.efiSysMountPoint = "/boot";
   boot.loader.systemd-boot.enable = true;
-  boot.kernelPackages = pkgs.linuxPackages_zen;
+  boot.kernelPackages = pkgs.linuxPackages;
 
   # Hardware/Platform Adjustments (Intel/NVIDIA platform)
   boot.initrd.availableKernelModules = [ "ahci" "xhci_pci" "usb_storage" "usbhid" "sd_mod" ];
@@ -39,7 +39,7 @@ in
 
   # CPU / Platform modules
   boot.kernelParams = [ ];
-  boot.kernelModules = [ "kvm-intel" ];
+  boot.kernelModules = [ "kvm-intel" "sch_cake" "tcp_bbr" ];
   boot.extraModulePackages = [ ];
   boot.tmp.cleanOnBoot = true;
 
@@ -142,7 +142,10 @@ in
 
   # Swapfile located on SSD subvolume @swap
   swapDevices = [
-    { device = "/swap/swapfile"; }
+    {
+      device = "/swap/swapfile";
+      priority = 10;
+    }
   ];
 
   networking.useDHCP = lib.mkDefault true;
