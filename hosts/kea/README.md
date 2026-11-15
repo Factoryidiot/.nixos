@@ -65,7 +65,7 @@ Drive 2: /dev/sdb (~1 TB Storage HDD)
 - **Desktop Environment:** Hyprland (Wayland)
 - **Kernel:** Linux Mainstream LTS Kernel (`pkgs.linuxPackages`, 6.18.x) with `preempt=full` and CachyOS/Zen performance tuning
 - **Hardware Integration:**
-  - `libsmbios` & `tlp` for Dell battery charging thresholds (`START_CHARGE_THRESH_BAT0 = 50`, `STOP_CHARGE_THRESH_BAT0 = 80`).
+  - `libsmbios` & `tlp` for Dell battery charging thresholds (`START_CHARGE_THRESH_BAT0 = 75`, `STOP_CHARGE_THRESH_BAT0 = 80`), dual-drive spindown, and CPU energy profile switching.
   - `thermald` active thermal management.
   - Dedicated storage persistence routing large user directories (`Downloads`, `Videos`, `Games`) directly to `/storage`.
 
