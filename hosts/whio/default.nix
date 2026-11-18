@@ -163,23 +163,31 @@ in
   };
 
   #+----- Sleep & Wakeup Management ------------
-  powerManagement.powerDownCommands = ''
-    # Prevent PCIe bridges and USB controllers from immediately waking the laptop
-    # on HDMI hotplug jitter, Ethernet link down (r8169/GPP5), Wi-Fi deauth (GPP6), or wireless mouse sensor noise.
-    for dev in GPP0 GPP5 GPP6 GP11 XHC0 XHC1 XHC3 XHC4 NHI0; do
-      if grep -q "^$dev.*\*enabled" /proc/acpi/wakeup; then
-        echo "$dev" > /proc/acpi/wakeup
+  powerManagement = {
+    powerDownCommands = ''
+      # Prevent PCIe bridges and USB controllers from immediately waking the laptop
+      # on HDMI hotplug jitter, Ethernet link down (r8169/GPP5), Wi-Fi deauth (GPP6), or wireless mouse sensor noise.
+      for dev in GPP0 GPP5 GPP6 GP11 XHC0 XHC1 XHC3 XHC4 NHI0; do
+        if grep -q "^$dev.*\*enabled" /proc/acpi/wakeup; then
+          echo "$dev" > /proc/acpi/wakeup
+        fi
+      done
+      if [ -w /sys/bus/pci/devices/0000:00:01.1/power/wakeup ]; then
+        echo disabled > /sys/bus/pci/devices/0000:00:01.1/power/wakeup
       fi
-    done
-    if [ -w /sys/bus/pci/devices/0000:00:01.1/power/wakeup ]; then
-      echo disabled > /sys/bus/pci/devices/0000:00:01.1/power/wakeup
-    fi
-    for usb_wakeup in /sys/bus/usb/devices/*/power/wakeup; do
-      if [ -w "$usb_wakeup" ]; then
-        echo disabled > "$usb_wakeup"
+      for usb_wakeup in /sys/bus/usb/devices/*/power/wakeup; do
+        if [ -w "$usb_wakeup" ]; then
+          echo disabled > "$usb_wakeup"
+        fi
+      done
+    '';
+    resumeCommands = ''
+      # Trigger multi-monitor wake & modeless recovery in user Hyprland session upon resume
+      if ${pkgs.procps}/bin/pgrep -u ${username} -x Hyprland >/dev/null 2>&1; then
+        ${pkgs.systemd}/bin/systemd-run --machine=${username}@.host --user /home/${username}/.dotfiles/bin/cmd-display-wake --resume >/dev/null 2>&1 || true
       fi
-    done
-  '';
+    '';
+  };
 
   users = {
     users.${username} = {
