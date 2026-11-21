@@ -60,6 +60,7 @@ in
       "split_lock_detect=off"
       "video=HDMI-A-1:e"
       "preempt=full"
+      "gpiolib_acpi.ignore_wake=AMDI0030:00@16"
     ];
     kernel.sysctl = {
       "vm.vfs_cache_pressure" = 50;
