@@ -3,6 +3,7 @@ tmp-external-scripts/
 *.swp
 users/local-user.nix
 GEMINI.md
+AGENTS.md
 dotfiles
 /dotfiles
 omarchy
