@@ -8,7 +8,7 @@ This guide details how to configure UEFI Secure Boot and bind **both LUKS contai
 
 Ensure your system configuration has the following enabled:
 - `tpm2-tss` package
-- `boot.initrd.systemd.enable = true;`
+- systemd-based stage 1 initrd (the only implementation since NixOS 26.11)
 - Lanzaboote module imported in [`lib/nixos/secureboot.nix`](file:///home/factory/.nixos/lib/nixos/secureboot.nix)
 
 ---

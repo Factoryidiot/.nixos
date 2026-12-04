@@ -35,7 +35,6 @@ in
   # Hardware/Platform Adjustments (Intel/NVIDIA platform)
   boot.initrd.availableKernelModules = [ "ahci" "xhci_pci" "usb_storage" "usbhid" "sd_mod" ];
   boot.initrd.kernelModules = [ ];
-  boot.initrd.systemd.enable = true;
 
   # CPU / Platform modules
   boot.kernelParams = [ ];

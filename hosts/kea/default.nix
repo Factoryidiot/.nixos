@@ -81,14 +81,14 @@ in
   };
 
   #+----- Logging & Crash Observability --------
-  services.journald.extraConfig = ''
-    Storage=persistent
-    SyncIntervalSec=1s
-    SystemMaxUse=1G
-    SystemKeepFree=10G
-    SystemMaxFileSize=100M
-    MaxRetentionSec=14day
-  '';
+  services.journald.settings.Journal = {
+    Storage = "persistent";
+    SyncIntervalSec = "1s";
+    SystemMaxUse = "1G";
+    SystemKeepFree = "10G";
+    SystemMaxFileSize = "100M";
+    MaxRetentionSec = "14day";
+  };
 
   systemd.coredump = {
     enable = true;

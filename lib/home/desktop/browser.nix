@@ -49,7 +49,8 @@
   programs.firefox = {
     enable = true;
     languagePacks = [ "en-NZ" "en-GB" ];
-    package = pkgs.wrapFirefox (pkgs.firefox-unwrapped.override { pipewireSupport = true; }) { };
+    # PipeWire screen sharing is enabled by default in Firefox as of NixOS 26.11;
+    # the former `firefox-unwrapped.override { pipewireSupport = true; }` is gone.
     profiles.default.settings = {
       "security.enterprise_roots.enabled" = true;
       "browser.shell.checkDefaultBrowser" = false;

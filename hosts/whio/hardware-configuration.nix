@@ -27,7 +27,6 @@ in
   boot.kernelPackages = pkgs.linuxPackages;
   boot.initrd.availableKernelModules = [ "nvme" "xhci_pci" "thunderbolt" "sd_mod" "usbhid" "usb_storage" ];
   boot.initrd.kernelModules = [ ];
-  boot.initrd.systemd.enable = true;
   boot.kernelParams = [ "amd_pstate=active" "iommu=pt" "nmi_watchdog=1" ];
   boot.kernelModules = [ "amdgpu" "kvm-amd" "sch_cake" "tcp_bbr" ];
   boot.extraModulePackages = [ ];

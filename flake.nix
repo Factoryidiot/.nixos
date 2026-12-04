@@ -15,12 +15,16 @@
   };
 
   inputs = {
-    nixpkgs.url = "github:nixos/nixpkgs/nixos-26.05";
+    nixpkgs.url = "github:nixos/nixpkgs/nixos-26.11";
     nixpkgs-unstable.url = "github:nixos/nixpkgs/nixos-unstable";
 
+    # ragenix builds against its own nixpkgs on purpose: it sets
+    # `config.allowAliases = false` while still using the deprecated
+    # `stdenv.isDarwin` alias, so it no longer builds against 26.11.
     agenix.url = "github:ryan4yin/ragenix";
     home-manager = {
-      url = "github:nix-community/home-manager/release-26.05";
+      url = "github:nix-community/home-manager/release-26.11";
+      inputs.nixpkgs.follows = "nixpkgs";
     };
     hyprland = {
       url = "github:hyprwm/Hyprland";
@@ -32,13 +36,16 @@
     };
     impermanence.url = "github:nix-community/impermanence";
     lanzaboote = {
-      url = "github:nix-community/lanzaboote/v1.0.0";
+      url = "github:nix-community/lanzaboote/v1.2.0";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    llm-agents.url = "github:numtide/llm-agents.nix";
+    llm-agents = {
+      url = "github:numtide/llm-agents.nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     nix-flatpak.url = "github:gmodena/nix-flatpak/";
     nixvim = {
-      url = "github:nix-community/nixvim/nixos-26.05";
+      url = "github:nix-community/nixvim/nixos-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     terminaltexteffects = {
@@ -88,9 +95,6 @@
             extraSpecialArgs = specialArgs // { secrets = config.age.secrets; };
           };
         })
-        ({ ... }: {
-          nixpkgs.overlays = [ ];
-        })
       ];
 
       mkNixosSystem = { name, username, modules, isServer ? false }:
@@ -108,7 +112,7 @@
               nixpkgs.config.allowUnfree = true;
               home-manager.users.${username} = import ./users/${username}/default.nix {
                 inherit (hostArgs) isServer;
-                inherit (specialArgs) agenix inputs lib; # Explicitly inherit agenix, inputs, and lib from specialArgs
+                inherit (specialArgs) agenix inputs;
               };
             })
           ];

@@ -8,7 +8,7 @@ This guide details how to configure UEFI Secure Boot via **Lanzaboote** and bind
 
 Ensure your system configuration has the following enabled in NixOS:
 - `tpm2-tss` package
-- `boot.initrd.systemd.enable = true;`
+- systemd-based stage 1 initrd (the only implementation since NixOS 26.11)
 - Lanzaboote module imported in [`lib/nixos/secureboot.nix`](file:///home/factory/.nixos/lib/nixos/secureboot.nix)
 
 ---

@@ -16,14 +16,14 @@
     enableZshIntegration = true; # Adds keybindings and completions
 
     #+----- CTRL+T File Widget -------------------
-    fileWidgetCommand = "${pkgs.fd}/bin/fd --type f --hidden --strip-cwd-prefix --exclude .git";
-    fileWidgetOptions = [
+    fileWidget.command = "${pkgs.fd}/bin/fd --type f --hidden --strip-cwd-prefix --exclude .git";
+    fileWidget.options = [
       "--preview '${pkgs.bat}/bin/bat --style=numbers,changes --color=always --line-range :500 {}'"
       "--preview-window=right:60%,border-left"
       "--bind=ctrl-/:toggle-preview"
     ];
     #+----- CTRL+R History Widget ----------------
-    historyWidgetOptions = [
+    historyWidget.options = [
       "--preview-window=hidden"
       "--sort"
     ];

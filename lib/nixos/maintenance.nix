@@ -11,9 +11,7 @@ in
   systemd.settings.Manager = {
     DefaultTimeoutStopSec = "10s";
   };
-  systemd.user.extraConfig = ''
-    DefaultTimeoutStopSec=5s
-  '';
+  systemd.user.settings.Manager.DefaultTimeoutStopSec = "5s";
 
   nix = {
     settings = {

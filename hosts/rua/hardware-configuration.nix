@@ -27,7 +27,6 @@ in
   boot.kernelPackages = pkgs.linuxPackages_latest;
   boot.initrd.availableKernelModules = [ "xhci_pci" "ahci" "nvme" "usbhid" "usb_storage" "sd_mod" "tpm_crb" "tpm_tis" ];
   boot.initrd.kernelModules = [ ];
-  boot.initrd.systemd.enable = true;
   boot.initrd.systemd.emergencyAccess = true;
   boot.kernelParams = [ ];
   boot.kernelModules = [ "kvm-intel" ];

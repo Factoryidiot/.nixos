@@ -29,13 +29,16 @@
     };
   };
 
+  # Cursor config generation must be opted into explicitly (Home Manager 26.11).
+  home.pointerCursor.enable = true;
+
   home.packages = with pkgs; [
     papirus-icon-theme # Provides fallback icons for Nordic (Nordic-darker inherits Papirus-Dark)
   ];
 
   qt = {
     enable = true;
-    platformTheme.name = "gtk";
+    platformTheme.name = "gtk3";
     style = {
       name = "nordic";
       package = pkgs.nordic;
