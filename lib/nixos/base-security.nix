@@ -3,6 +3,8 @@
 , ...
 }: {
 
+  boot.loader.systemd-boot.editor = false;
+
   # System-level Firewall
   networking.firewall.enable = true;
   networking.firewall.allowedTCPPorts = [ 53317 ];
