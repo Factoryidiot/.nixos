@@ -9,19 +9,21 @@ in
 {
 
   environment.systemPackages = with pkgs.llm-agents; [
-    antigravity-cli
     openspec # Spec-Driven Development Framework
     openspecui # Visual interface for spec-driven development
+    ori # OpenRouter CLI for managing agent environments across coding tools
     pi # Minimal terminal-based AI coding agent with multi-model support
   ];
 
   #+----- Impermanence Persistence -------------
-  # Modular persistence: persist agent config, credentials, transcripts, and brain data for Antigravity/Gemini and Pi
+  # Modular persistence: persist config, credentials, and state for Pi,
+  # Ori (OpenRouter), and OpenSpec on the stateless tmpfs root.
   environment.persistence."/persistent" = {
     users.${username} = {
       directories = [
-        ".gemini"
-        ".pi"
+        ".pi" # Pi coding agent (config, credentials, transcripts)
+        ".ori" # Ori / OpenRouter CLI (config, channel, auth)
+        ".config/openspec" # OpenSpec global config
       ];
     };
   };
