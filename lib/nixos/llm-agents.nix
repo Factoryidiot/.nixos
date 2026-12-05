@@ -9,6 +9,7 @@ in
 {
 
   environment.systemPackages = with pkgs.llm-agents; [
+    open-code-review # AI-powered code review CLI (ocr)
     openspec # Spec-Driven Development Framework
     openspecui # Visual interface for spec-driven development
     ori # OpenRouter CLI for managing agent environments across coding tools
@@ -17,13 +18,14 @@ in
 
   #+----- Impermanence Persistence -------------
   # Modular persistence: persist config, credentials, and state for Pi,
-  # Ori (OpenRouter), and OpenSpec on the stateless tmpfs root.
+  # Ori (OpenRouter), OpenSpec, and Open Code Review on the tmpfs root.
   environment.persistence."/persistent" = {
     users.${username} = {
       directories = [
         ".pi" # Pi coding agent (config, credentials, transcripts)
         ".ori" # Ori / OpenRouter CLI (config, channel, auth)
         ".config/openspec" # OpenSpec global config
+        ".opencodereview" # Open Code Review (ocr) config, incl. provider API keys
       ];
     };
   };
