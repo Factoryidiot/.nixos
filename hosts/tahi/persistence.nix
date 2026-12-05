@@ -47,6 +47,7 @@ in
 
         # .config
         ".config/git"
+        ".config/ruru"
 
         {
           directory = ".ssh";
