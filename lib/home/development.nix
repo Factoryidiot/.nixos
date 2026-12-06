@@ -14,6 +14,7 @@
     lazygit
 
     #+----- Language Runtimes & Tools ------------
+    age
     devenv
   ];
 
