@@ -18,4 +18,11 @@
     devenv
   ];
 
+  # Co-located persistence for age keys and config
+  home.persistence."/persistent" = {
+    directories = [
+      ".config/age"
+    ];
+  };
+
 }
