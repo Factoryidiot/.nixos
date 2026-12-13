@@ -45,6 +45,11 @@ in
   time.timeZone = "Pacific/Auckland";
   i18n.defaultLocale = "en_NZ.UTF-8";
 
+  # The WAN bridge (br-wan/enp2s0f1) may have no carrier, and the boot-time
+  # wait would then time out and fail the switch. br0 carries the host's
+  # address and gateway, so it stays required.
+  systemd.network.wait-online.ignoredInterfaces = [ "enp2s0f1" "br-wan" ];
+
   networking = {
     bridges = {
       "br0".interfaces = [ "enp2s0f0" ];
