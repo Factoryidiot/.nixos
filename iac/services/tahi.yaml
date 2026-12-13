@@ -1,0 +1,166 @@
+# Service registry for host "tahi" (172.16.1.200).
+# Single source of truth for Incus guests. OpenTofu reads this file;
+# Ansible will read it later.
+#
+# Generated from live state on 2026-12-13 (read-only export), then
+# hand-annotated. Anything under `unmanaged` is visible to IaC but NOT
+# planned or changed by it.
+
+host: tahi
+incus_remote: tahi        # name of the Incus remote in the local client config
+incus_project: default
+
+defaults:
+  image: images:debian/12/cloud
+  profile: default        # provides eth0 on br0 and the 35GiB root on tank
+
+services:
+  - name: tahi-ca
+    role: internal ACME CA (step-ca)
+    ip: 172.16.1.204
+    mac: "10:66:6a:c4:5f:6d"
+    devices:
+      - name: eth0
+        type: nic
+        properties:
+          nictype: bridged
+          parent: br0
+          hwaddr: "10:66:6a:c4:5f:6d"
+    depends_on: []
+
+  - name: tahi-unbound
+    role: recursive DNSSEC resolver
+    ip: 172.16.1.203
+    mac: "10:66:6a:dd:cc:bb"
+    depends_on: []
+
+  - name: tahi-pihole
+    role: ad-blocking DNS and .lan resolution
+    ip: 172.16.1.202
+    mac: "10:66:6a:bb:eb:ec"
+    depends_on: [tahi-unbound]
+
+  - name: tahi-traefik
+    role: edge proxy and TLS termination
+    ip: 172.16.1.201
+    mac: "10:66:6a:c4:5f:6b"
+    depends_on: [tahi-ca]
+
+  - name: tahi-arr
+    role: media download and automation (docker compose inside)
+    ip: 172.16.1.211
+    mac: "10:66:6a:c4:5f:71"
+    config:
+      security.nesting: "true"
+    devices:
+      - name: data
+        type: disk
+        properties:
+          source: /storage/data
+          path: /data
+          shift: "true"
+      - name: appdata
+        type: disk
+        properties:
+          source: /storage/appdata
+          path: /appdata
+          shift: "true"
+    depends_on: [tahi-pihole]
+
+unmanaged:
+  # Incus VM, not in Nix. Firewall/router config lives inside OPNsense.
+  # Excluded from IaC until the phase-2 decision (see iac/README.md).
+  - name: opnsense
+    type: virtual-machine
+    reason: router/firewall; config managed inside OPNsense
+    limits:
+      cpu: "2"
+      memory: 4GiB
+    root_disk: { pool: tank, size: 20GiB }
+    nics:
+      - { name: eth0, parent: br0, note: "default profile, LAN side" }
+      - { name: eth1, parent: br-wan, note: "device named 'lan' in Incus; WAN side per Nix" }
+
+# ---------------------------------------------------------------------------
+# Edge proxy. Every hostname here resolves to Traefik, which routes by Host.
+# Backends reference guests by name so IPs are never repeated.
+# Rendered into: Pi-hole dns.hosts, and Traefik dynamic config (conf.d/tahi.yml).
+# ---------------------------------------------------------------------------
+proxy:
+  via: tahi-traefik
+  target_ip: 172.16.1.201
+  entrypoint: websecure
+  cert_resolver: stepca
+  routes:
+    - name: pihole
+      type: http
+      host: pihole.lan
+      backend: { guest: tahi-pihole, port: 80 }
+      middlewares: [pihole-redirect]
+
+    - name: dashboard
+      type: http
+      host: traefik.lan
+      service: api@internal
+
+    - name: homepage
+      type: http
+      host: tahi.lan
+      backend: { url: "http://172.16.1.200:8082" }
+
+    - name: grafana
+      type: http
+      host: grafana.lan
+      backend: { url: "http://172.16.1.200:3000" }
+
+    - name: jellyfin
+      type: http
+      host: jellyfin.lan
+      backend: { url: "http://172.16.1.220:8096" }   # rua, native NixOS
+      health: { path: /health, interval: 5s, timeout: 2s }
+
+    - name: sabnzbd
+      type: http
+      host: sabnzbd.lan
+      backend: { guest: tahi-arr, port: 8080 }
+
+    - name: sonarr
+      type: http
+      host: sonarr.lan
+      backend: { guest: tahi-arr, port: 8989 }
+
+    - name: radarr
+      type: http
+      host: radarr.lan
+      backend: { guest: tahi-arr, port: 7878 }
+
+    - name: prowlarr
+      type: http
+      host: prowlarr.lan
+      backend: { guest: tahi-arr, port: 9696 }
+
+    - name: bazarr
+      type: http
+      host: bazarr.lan
+      backend: { guest: tahi-arr, port: 6767 }
+
+    - name: qbit
+      type: http
+      host: qbit.lan
+      backend: { guest: tahi-arr, port: 8085 }
+
+    # TLS passthrough to the Incus API on the host; not terminated by Traefik.
+    - name: incus
+      type: tcp
+      host: incus.lan
+      backend: { url: "172.16.1.200:8443" }
+
+  # Names that resolve to the proxy but have no route.
+  dns_only:
+    - ca.lan
+
+  middlewares:
+    pihole-redirect:
+      redirect_regex:
+        regex: "^https://pihole.lan/$"
+        replacement: "https://pihole.lan/admin/"

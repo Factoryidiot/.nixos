@@ -81,34 +81,6 @@ in
                     sleep 2
                   done
 
-                  ${pkgs.incus}/bin/incus exec ${traefikContainer} -- mkdir -p /etc/traefik/conf.d
-
-                  ${pkgs.incus}/bin/incus exec ${traefikContainer} -- sh -c "cat <<'EOF' > /etc/traefik/conf.d/pihole.yml
-            http:
-              routers:
-                pihole:
-                  rule: \"Host(\`pihole.lan\`)\"
-                  service: pihole-service
-                  entryPoints:
-                    - websecure
-                  tls:
-                    certResolver: stepca
-                  middlewares:
-                    - pihole-redirect
-
-              middlewares:
-                pihole-redirect:
-                  redirectRegex:
-                    regex: \"^https://pihole.lan/$\"
-                    replacement: \"https://pihole.lan/admin/\"
-
-              services:
-                pihole-service:
-                  loadBalancer:
-                    servers:
-                      - url: \"http://${hostIP}\"
-            EOF"
-
                   ${pkgs.incus}/bin/incus exec ${containerName} -- mkdir -p /etc/pihole
 
                   ${pkgs.incus}/bin/incus exec ${containerName} -- sh -c "cat <<'EOF' > /etc/pihole/setupVars.conf
@@ -126,10 +98,8 @@ in
 
                   ${pkgs.incus}/bin/incus exec ${containerName} -- chown -R pihole:pihole /etc/pihole
 
-                  # Configure upstream DNS resolver, core records, and wildcard .lan DNS resolution to Traefik proxy
+                  # Configure upstream DNS resolver. DNS records (dns.hosts, dnsmasq) are owned by iac/ansible (role: pihole).
                   ${pkgs.incus}/bin/incus exec ${containerName} -- pihole-FTL --config dns.upstreams '["${unboundIP}#53"]' || true
-                  ${pkgs.incus}/bin/incus exec ${containerName} -- pihole-FTL --config misc.dnsmasq_lines '["address=/lan/172.16.1.201"]' || true
-                  ${pkgs.incus}/bin/incus exec ${containerName} -- pihole-FTL --config dns.hosts '["172.16.1.201 tahi.lan", "172.16.1.201 pihole.lan", "172.16.1.201 traefik.lan", "172.16.1.201 grafana.lan", "172.16.1.201 ca.lan", "172.16.1.201 incus.lan", "172.16.1.201 jellyfin.lan", "172.16.1.201 sabnzbd.lan", "172.16.1.201 sonarr.lan", "172.16.1.201 radarr.lan", "172.16.1.201 prowlarr.lan", "172.16.1.201 bazarr.lan", "172.16.1.201 qbit.lan"]' || true
 
                   # Configure webserver to listen on port 80 and permit domain pihole.lan
                   ${pkgs.incus}/bin/incus exec ${containerName} -- pihole-FTL --config webserver.port "80o,8080o,443os,[::]:80o,[::]:8080o,[::]:443os" || true

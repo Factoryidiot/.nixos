@@ -124,6 +124,9 @@
         packages = [
           agenix.packages.${system}.default
           pkgs.nixpkgs-fmt
+          pkgs.opentofu
+          pkgs.ansible
+          pkgs.incus
         ];
       };
 

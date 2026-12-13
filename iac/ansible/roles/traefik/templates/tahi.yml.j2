@@ -1,0 +1,66 @@
+# Generated from iac/services/tahi.yaml by iac/ansible (role: traefik). Do not edit on the host.
+{% set http = registry.proxy.routes | selectattr('type', 'equalto', 'http') | list %}
+{% set tcp = registry.proxy.routes | selectattr('type', 'equalto', 'tcp') | list %}
+http:
+  routers:
+{% for r in http %}
+    {{ r.name }}:
+      rule: "Host(`{{ r.host }}`)"
+      service: {{ r.service | default(r.name ~ '-service') }}
+      entryPoints:
+        - {{ registry.proxy.entrypoint }}
+      tls:
+        certResolver: {{ registry.proxy.cert_resolver }}
+{% if r.middlewares is defined %}
+      middlewares:
+{% for m in r.middlewares %}
+        - {{ m }}
+{% endfor %}
+{% endif %}
+{% endfor %}
+{% if registry.proxy.middlewares is defined %}
+
+  middlewares:
+{% for name, m in registry.proxy.middlewares.items() %}
+    {{ name }}:
+      redirectRegex:
+        regex: "{{ m.redirect_regex.regex }}"
+        replacement: "{{ m.redirect_regex.replacement }}"
+{% endfor %}
+{% endif %}
+
+  services:
+{% for r in http if r.service is not defined %}
+    {{ r.name }}-service:
+      loadBalancer:
+{% if r.health is defined %}
+        healthCheck:
+          path: {{ r.health.path }}
+          interval: {{ r.health.interval }}
+          timeout: {{ r.health.timeout }}
+{% endif %}
+        servers:
+          - url: "{% if r.backend.guest is defined %}http://{{ ip_of[r.backend.guest] }}{% if r.backend.port != 80 %}:{{ r.backend.port }}{% endif %}{% else %}{{ r.backend.url }}{% endif %}"
+{% endfor %}
+{% if tcp %}
+
+tcp:
+  routers:
+{% for r in tcp %}
+    {{ r.name }}:
+      rule: "HostSNI(`{{ r.host }}`)"
+      service: {{ r.name }}-service
+      entryPoints:
+        - {{ registry.proxy.entrypoint }}
+      tls:
+        passthrough: true
+{% endfor %}
+
+  services:
+{% for r in tcp %}
+    {{ r.name }}-service:
+      loadBalancer:
+        servers:
+          - address: "{{ r.backend.url }}"
+{% endfor %}
+{% endif %}

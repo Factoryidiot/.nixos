@@ -1,0 +1,22 @@
+# Traefik watches conf.d, so no restart is needed.
+# Legacy per-service files are removed; their routes are now in tahi.yml.
+- name: Remove legacy per-service route files
+  ansible.builtin.file:
+    path: "/etc/traefik/conf.d/{{ item }}"
+    state: absent
+  loop:
+    - arr.yml
+    - dashboard.yml
+    - grafana.yml
+    - homepage.yml
+    - incus.yml
+    - jellyfin.yml
+    - pihole.yml
+
+- name: Render consolidated route config
+  ansible.builtin.template:
+    src: tahi.yml.j2
+    dest: /etc/traefik/conf.d/tahi.yml
+    owner: root
+    group: root
+    mode: "0644"
