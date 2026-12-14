@@ -25,4 +25,15 @@
     ];
   };
 
+  # Launch Pi with OpenRouter keys injected by secretspec (no /login needed)
+  programs.zsh.initContent = ''
+    ruru-pi() {
+      (
+        cd ~/Projects/ruru || return 1
+        export AGE_IDENTITY="$(cat ~/.config/age/ruru-key.txt)"
+        secretspec run --provider "age://./secrets.age?identity=$HOME/.config/age/ruru-key.txt" -- pi "$@"
+      )
+    }
+  '';
+
 }
