@@ -113,6 +113,11 @@ proxy:
       host: grafana.lan
       backend: { url: "http://172.16.1.200:3000" }
 
+    - name: ruru
+      type: http
+      host: ruru.lan
+      backend: { url: "http://172.16.1.200:8080" }
+
     - name: jellyfin
       type: http
       host: jellyfin.lan
