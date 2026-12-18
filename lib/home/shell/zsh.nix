@@ -46,6 +46,11 @@
     };
 
     initContent = ''
+      # zsh selects vi mode when $EDITOR/$VISUAL contains the substring "vi"
+      # (nvim/vim qualify), which hijacks ~ and normal typing in vi command mode.
+      # Force emacs-style line editing regardless of EDITOR.
+      bindkey -e
+
       # Edit current command line in $EDITOR (nvim)
       autoload -Uz edit-command-line
       zle -N edit-command-line
