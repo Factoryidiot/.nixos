@@ -21,6 +21,7 @@
       wget
       nixpkgs-fmt
       nmap
+      openssl
       sqlite
       desktop-file-utils
     ];
