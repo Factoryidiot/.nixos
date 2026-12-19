@@ -13,4 +13,5 @@ in
 {
   "github.age".publicKeys = allKeys;
   "git-config.age".publicKeys = allKeys;
+  "openrouter".publicKeys = allKeys;
 }
