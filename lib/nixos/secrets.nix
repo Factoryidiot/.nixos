@@ -1,5 +1,7 @@
 # lib/nixos/secrets.nix
-{ inputs
+{ config
+, inputs
+, lib
 , specialArgs
 , ...
 }:
@@ -24,8 +26,10 @@ in
       file = ../../secrets/github.age; # Make sure this matches the filename!
       owner = username;
     };
+  } // lib.optionalAttrs (builtins.elem config.networking.hostName [ "whio" "tahi" ]) {
+    # NixOS workspace OpenRouter key for pi / ori; only these hosts are recipients
     "openrouter" = {
-      file = ../../secrets/openrouter.age; # NixOS workspace key for pi / ori
+      file = ../../secrets/openrouter.age;
       owner = username;
     };
   };
