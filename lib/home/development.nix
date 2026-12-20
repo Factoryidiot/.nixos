@@ -1,5 +1,6 @@
 # lib/home/development.nix
 { pkgs
+, secrets
 , ...
 }: {
 
@@ -27,6 +28,11 @@
 
   # Launch Pi with OpenRouter keys injected by secretspec (no /login needed)
   programs.zsh.initContent = ''
+    # NixOS workspace OpenRouter key (agenix) for pi and ori
+    if [[ -r ${secrets.openrouter.path} ]]; then
+      export OPENROUTER_API_KEY="$(<${secrets.openrouter.path})"
+    fi
+
     ruru-pi() {
       (
         cd ~/Projects/ruru || return 1

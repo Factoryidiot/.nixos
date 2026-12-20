@@ -24,6 +24,10 @@ in
       file = ../../secrets/github.age; # Make sure this matches the filename!
       owner = username;
     };
+    "openrouter" = {
+      file = ../../secrets/openrouter.age; # NixOS workspace key for pi / ori
+      owner = username;
+    };
   };
 
   #+----- Impermanence Persistence -------------
