@@ -135,6 +135,7 @@ in
   security.sudo.wheelNeedsPassword = true;
 
   services = {
+    getty.autologinUser = "dexter"; # Console auto-login; tty1 autostarts Hyprland (users/dexter)
     avahi.enable = true; # Discovery
     blueman.enable = true; # Bluetooth
     libinput.enable = true; # Input

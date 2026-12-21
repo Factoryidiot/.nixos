@@ -20,6 +20,13 @@
     ../../lib/home/yazi.nix
   ];
 
+  # Auto-login on tty1 (hosts/kea) starts Hyprland straight away
+  programs.zsh.profileExtra = ''
+    if [[ -z "$WAYLAND_DISPLAY" && "$(tty)" == /dev/tty1 ]]; then
+      exec start-hyprland
+    fi
+  '';
+
   xdg.portal = {
     enable = true;
     config.common.default = "*";
