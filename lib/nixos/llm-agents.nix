@@ -8,6 +8,9 @@ let
 in
 {
 
+  # Pi settings and OpenRouter credential wiring for the primary user
+  home-manager.users.${username}.imports = [ ../home/pi.nix ];
+
   environment.systemPackages = with pkgs.llm-agents; [
     open-code-review  # AI-powered code review CLI (ocr)
     openspec          # Spec-Driven Development Framework
