@@ -12,6 +12,7 @@ in
   home-manager.users.${username}.imports = [ ../home/pi.nix ];
 
   environment.systemPackages = with pkgs.llm-agents; [
+    beads             # Local-first issue tracker for AI coding workflows (bd)
     open-code-review  # AI-powered code review CLI (ocr)
     openspec          # Spec-Driven Development Framework
     openspecui        # Visual interface for spec-driven development
