@@ -35,11 +35,14 @@ ${lib.optionalString (secrets ? openrouter) ''
       export OPENROUTER_API_KEY="$(<${secrets.openrouter.path})"
     fi
 
-''}    ruru-pi() {
+''}    # Ruru secretspec: path to the age identity FILE (see ruru docs/CONSTITUTION.md 4C)
+    export SECRETSPEC_PROVIDER="age:secrets.age?identity=$HOME/.config/age/ruru-from-ssh.txt"
+
+    # Launch Pi inside the Ruru devenv (npm, go, atlas, secrets on PATH/env)
+    ruru-pi() {
       (
         cd ~/Projects/ruru || return 1
-        export AGE_IDENTITY="$(cat ~/.config/age/ruru-key.txt)"
-        secretspec run --provider "age://./secrets.age?identity=$HOME/.config/age/ruru-key.txt" -- pi "$@"
+        devenv shell -- pi "$@"
       )
     }
   '';
