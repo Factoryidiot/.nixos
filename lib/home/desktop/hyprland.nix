@@ -51,8 +51,8 @@
     #+----- applications -------------------------
     "hypr/modules/apps/browsers.lua".source =
       config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.dotfiles/hypr/modules/apps/browsers.lua";
-    "hypr/modules/apps/gaming.lua".source =
-      config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.dotfiles/hypr/modules/apps/gaming.lua";
+    "hypr/modules/apps/applications.lua".source =
+      config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.dotfiles/hypr/modules/apps/applications.lua";
     "hypr/modules/apps/system.lua".source =
       config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.dotfiles/hypr/modules/apps/system.lua";
 
