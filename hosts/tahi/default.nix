@@ -50,6 +50,11 @@ in
   # address and gateway, so it stays required.
   systemd.network.wait-online.ignoredInterfaces = [ "enp2s0f1" "br-wan" ];
 
+  # Isolated lab bridge for the unconfigured OPNsense VM: no members, no uplink,
+  # so nothing attached to it can reach the LAN or the internet. Defined here
+  # (not in Incus) so bridges stay owned by NixOS; Incus uses it as a NIC parent.
+  networking.bridges."br-lab".interfaces = [];
+
   networking = {
     bridges = {
       "br0".interfaces = [ "enp2s0f0" ];
