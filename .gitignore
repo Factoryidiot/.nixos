@@ -13,3 +13,6 @@ obsidian
 .envrc
 result
 /result
+
+# iac is a separate private repo (github.com/Factoryidiot/iac), kept as a local clone
+/iac/
