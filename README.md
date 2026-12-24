@@ -1,10 +1,10 @@
-# ❄️ .nixos
+# .nixos
 
 Declarative, reproducible, and stateless multi-host configuration powered by **NixOS Flakes**, **Home Manager**, **Disko**, and **Impermanence**.
 
 ---
 
-## 📖 Architecture & Design Principles
+## Architecture & Design Principles
 
 This repository manages configurations for personal workstations, gaming laptops, and home servers from a single unified codebase.
 
@@ -17,7 +17,7 @@ This repository manages configurations for personal workstations, gaming laptops
 
 ---
 
-## 🖥️ Hosts & Hardware Matrix
+## Hosts & Hardware Matrix
 
 | Host | Type & Chassis | CPU | GPU | Memory | Storage Architecture | Target User & Role | Documentation |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -30,40 +30,40 @@ This repository manages configurations for personal workstations, gaming laptops
 
 ### Host Summaries
 
-#### 1. [`whio`](file:///home/factory/.nixos/hosts/whio/README.md) — Primary Workstation & Gaming Laptop
+#### 1. [`whio`](file:///home/factory/.nixos/hosts/whio/README.md) - Primary Workstation & Gaming Laptop
 - **Chassis:** ASUS TUF Gaming A15 (FA507UI)
 - **Primary Use:** Daily driver workstation, software development, LLM tooling, and gaming.
 - **Desktop Environment:** Hyprland (Wayland), Ghostty terminal, Waybar, Walker launcher, SwayOSD, Mako notifications.
 - **Hardware Integration:** ASUS WMI daemon (`asusd`), NVIDIA PRIME offload graphics switching, Lanzaboote Secure Boot + TPM2 LUKS auto-unlock.
-- 🔗 **Guides:** [Hardware Specs](file:///home/factory/.nixos/hosts/whio/README.md) | [Installation Guide](file:///home/factory/.nixos/hosts/whio/INSTALL.md) | [Secure Boot Setup](file:///home/factory/.nixos/hosts/whio/SECUREBOOT.md)
+- **Guides:** [Hardware Specs](file:///home/factory/.nixos/hosts/whio/README.md) | [Installation Guide](file:///home/factory/.nixos/hosts/whio/INSTALL.md) | [Secure Boot Setup](file:///home/factory/.nixos/hosts/whio/SECUREBOOT.md)
 
-#### 2. [`kea`](file:///home/factory/.nixos/hosts/kea/README.md) — Dual-Drive Gaming Laptop
+#### 2. [`kea`](file:///home/factory/.nixos/hosts/kea/README.md) - Dual-Drive Gaming Laptop
 - **Chassis:** Dell Gaming Laptop
 - **Primary Use:** Portable gaming and workstation rig for user `dexter`.
 - **Storage Strategy:** Tiered dual-drive layout:
   - **SSD (`/dev/sda`):** High-speed LUKS2 Btrfs container for OS, Nix store, tmpfs root, swapfile, and active configuration.
   - **HDD (`/dev/sdb`):** High-capacity LUKS2 Btrfs storage (`/storage`) with `zstd:3` compression for Steam library, games, VMs, and downloads.
 - **Hardware Integration:** Dell SMBIOS battery charge limiting (50–80% thresholds), Intel `thermald`, NVIDIA legacy driver (`legacy_580`) with PRIME offload.
-- 🔗 **Guides:** [Hardware Specs](file:///home/factory/.nixos/hosts/kea/README.md) | [Installation Guide](file:///home/factory/.nixos/hosts/kea/INSTALL.md) | [Secure Boot Setup](file:///home/factory/.nixos/hosts/kea/SECUREBOOT.md)
+- **Guides:** [Hardware Specs](file:///home/factory/.nixos/hosts/kea/README.md) | [Installation Guide](file:///home/factory/.nixos/hosts/kea/INSTALL.md) | [Secure Boot Setup](file:///home/factory/.nixos/hosts/kea/SECUREBOOT.md)
 
-#### 3. [`tahi`](file:///home/factory/.nixos/hosts/tahi/README.md) — Headless Server, NAS & Hypervisor
+#### 3. [`tahi`](file:///home/factory/.nixos/hosts/tahi/README.md) - Headless Server, NAS & Hypervisor
 - **Chassis:** HPE ProLiant MicroServer Gen10 (Rev B)
 - **Primary Use:** 24/7 Home server, Incus container/VM virtualization, ZFS/NFS network storage, LLM inference agent host.
 - **Network Configuration:** Static bridged network interface (`br0` on `172.16.1.200/24`) with `systemd-networkd` and `nftables`.
 - **Storage Strategy:** Fast SATA SSD for OS and stateless runtime + 4x 6 TB enterprise storage drives configured for ZFS pools and NFS shares.
-- 🔗 **Guides:** [Hardware Specs](file:///home/factory/.nixos/hosts/tahi/README.md) | [Installation Guide](file:///home/factory/.nixos/hosts/tahi/INSTALL.md) | [Services & Containers](file:///home/factory/.nixos/hosts/tahi/SERVICES.md)
+- **Guides:** [Hardware Specs](file:///home/factory/.nixos/hosts/tahi/README.md) | [Installation Guide](file:///home/factory/.nixos/hosts/tahi/INSTALL.md) | [Services & Containers](file:///home/factory/.nixos/hosts/tahi/SERVICES.md)
 
-#### 4. [`rua`](file:///home/factory/.nixos/hosts/rua/README.md) — Compute & Media Streaming Node
+#### 4. [`rua`](file:///home/factory/.nixos/hosts/rua/README.md) - Compute & Media Streaming Node
 - **Chassis:** Lenovo ThinkCentre M720q Tiny
 - **Primary Use:** Headless compute node, hardware-accelerated Jellyfin media streaming via Intel QuickSync (QSV) directly to smart displays and network clients.
 - **Network Configuration:** Static Ethernet (`172.16.1.220`) via `systemd-networkd` with Wi-Fi failover via `iwd`.
 - **Storage Strategy:** Fast NVMe SSD with LUKS2 Btrfs container and stateless `tmpfs` root, plus automated NFS v4.2 mounts from `tahi` (`/data/media`).
 - **Hardware Integration:** Intel UHD Graphics 630 (`/dev/dri/renderD128`), discrete TPM 2.0 automated LUKS auto-unlock.
-- 🔗 **Guides:** [Hardware Specs](file:///home/factory/.nixos/hosts/rua/README.md) | [Installation Guide](file:///home/factory/.nixos/hosts/rua/INSTALL.md)
+- **Guides:** [Hardware Specs](file:///home/factory/.nixos/hosts/rua/README.md) | [Installation Guide](file:///home/factory/.nixos/hosts/rua/INSTALL.md)
 
 ---
 
-## 📁 Repository Layout
+## Repository Layout
 
 ```
 .nixos/
@@ -114,7 +114,7 @@ This repository manages configurations for personal workstations, gaming laptops
 
 ---
 
-## ⚡ Common Operations & Workflow
+## Common Operations & Workflow
 
 ### Rebuilding & Switching Configurations
 
@@ -154,31 +154,31 @@ nix flake lock --update-input nixpkgs
 
 ---
 
-## 📋 Roadmap & To-Do List
+## Roadmap & To-Do List
 
-### 🔒 Security & Secrets
+### Security & Secrets
 - [ ] **Agenix Consolidation:** Migrate remaining plain credential files to encrypted `agenix` secrets.
 - [ ] **YubiKey / FIDO2 Authentication:** Implement declarative PAM support for hardware security keys on login and `sudo`.
 - [ ] **Automated Key Backup:** Create automated, encrypted offline backup scripts for Secure Boot and LUKS recovery keys.
 
-### 🖥️ Host & Hardware Optimization
+### Host & Hardware Optimization
 - [ ] **ASUS ROG/TUF Fine-Tuning (`whio`):** Declaratively configure custom fan curves and battery charge threshold via `asusd` and `supergfxctl`.
 - [ ] **Dell Power & Thermals (`kea`):** Calibrate `thermald` XML profiles and TLP power governors for optimal battery vs. gaming performance.
 - [ ] **Incus Container Templates (`tahi`):** Automate NixOS and Alpine microVM / container image provisioning on Incus.
 - [ ] **ZFS Scrubbing & Health Monitoring (`tahi`):** Set up automated scheduled ZFS scrubs with systemd health check notifications.
 
-### 🎨 Desktop & User Environment
+### Desktop & User Environment
 - [ ] **Walker Plugins:** Add custom Walker plugins for systemd service management and clipboard history filtering.
 - [ ] **Waybar Modules:** Add dynamic GPU temperature, battery threshold, and network throughput monitors.
 - [ ] **Ghostty & Nixvim Sync:** Complete color scheme and keymap harmonization between terminal and editor.
 
-### 📦 Dotfiles & Tooling
+### Dotfiles & Tooling
 - [ ] **Dotfiles Symlink Verification:** Add a validation script to verify all expected `~/.dotfiles` symlinks on fresh installations.
 - [ ] **LLM Agent Sidecars:** Expand local Ollama and agent toolchain integrations across workstation and server.
 
 ---
 
-## 🚀 Bare-Metal Disaster Recovery Runbooks
+## Bare-Metal Disaster Recovery Runbooks
 
 For detailed, host-specific installation steps, partition commands, UUID helpers, and post-installation workflows, refer to each host's dedicated guide:
 
@@ -190,7 +190,7 @@ For detailed, host-specific installation steps, partition commands, UUID helpers
 
 ---
 
-## 📚 Obsidian Knowledge Base
+## Obsidian Knowledge Base
 
 For high-level conceptual architectures, operations, and cross-cutting administration guides, refer to the notes in the personal **Obsidian** knowledge base:
 
