@@ -13,5 +13,4 @@
     "tmux/tmux.conf".source = lib.mkForce (config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.dotfiles/tmux/tmux.conf");
   };
 
-
 }

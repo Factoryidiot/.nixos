@@ -4,12 +4,18 @@
 }: {
 
   environment.systemPackages = with pkgs; [
-    gptfdisk # Provides sgdisk
-    smartmontools # Check disk health/SMART data
-    pciutils # For lspci troubleshooting
-    nfs-utils # If you ever want to mount NFS
-    zfs-autobackup # Great for future off-site replication
+    gptfdisk        # Provides sgdisk
+    smartmontools   # Check disk health/SMART data
+    pciutils        # For lspci troubleshooting
+    nfs-utils       # If you ever want to mount NFS
+    zfs-autobackup  # Great for future off-site replication
   ];
+
+  fileSystems."/storage/appdata" = {
+    device = "tank/appdata";
+    fsType = "zfs";
+    options = [ "nofail" ];
+  };
 
   fileSystems."/storage/data" = {
     device = "tank/data";
@@ -17,11 +23,7 @@
     options = [ "nofail" ]; # Prevent boot hang if pool is missing
   };
 
-  fileSystems."/storage/appdata" = {
-    device = "tank/appdata";
-    fsType = "zfs";
-    options = [ "nofail" ];
-  };
+  networking.firewall.allowedTCPPorts = [ 2049 ];
 
   services.avahi = {
     enable = true;
@@ -30,6 +32,15 @@
       publish-addresses = true;
       disable-user-service-publishing = false;
     };
+  };
+
+  # NFS Export for rua (compute & transcoding node) and whio (book backup)
+  services.nfs.server = {
+    enable = true;
+    exports = ''
+      /storage/data/media 172.16.1.0/24(rw,sync,no_subtree_check,all_squash,anonuid=1000,anongid=100)
+      /storage/data/books 172.16.1.0/24(rw,sync,no_subtree_check,all_squash,anonuid=1000,anongid=100)
+    '';
   };
 
   services.samba = {
@@ -41,13 +52,11 @@
         "security" = "user";
         "server string" = "Tahi NAS";
         "workgroup" = "WORKGROUP";
-        # Disable printers
-        "disable spoolss" = "yes";
+        "disable spoolss" = "yes";  # Disable printers
         "load printers" = "no";
         "printcap name" = "/dev/null";
         "printing" = "bsd";
-        # Optimisations for local network performance
-        "min protocol" = "SMB2";
+        "min protocol" = "SMB2";    # Optimisations for local network performance
         "socket options" = "TCP_NODELAY IPTOS_LOWDELAY";
       };
       data = {
@@ -57,7 +66,7 @@
         "guest ok" = "no";
         "create mask" = "0644";
         "directory mask" = "0755";
-        "force user" = "factory"; # Use your username here
+        "force user" = "factory";   # Use your username here
       };
     };
   };
@@ -70,14 +79,5 @@
       monthly = 1;
     };
   };
-
-  # NFS Export for rua (compute & transcoding node)
-  services.nfs.server = {
-    enable = true;
-    exports = ''
-      /storage/data/media 172.16.1.0/24(rw,sync,no_subtree_check,all_squash,anonuid=1000,anongid=100)
-    '';
-  };
-  networking.firewall.allowedTCPPorts = [ 2049 ];
 
 }

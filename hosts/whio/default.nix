@@ -19,6 +19,7 @@ in
     ../../lib/nixos/base-security.nix
     ../../lib/nixos/bluetooth.nix
     ../../lib/nixos/btrfs.nix
+    ../../lib/nixos/calibre.nix
     ../../lib/nixos/certificates.nix
     ../../lib/nixos/docker.nix
     ../../lib/nixos/flatpak.nix
@@ -35,21 +36,6 @@ in
     ../../lib/nixos/virt.nix
     ../../lib/nixos/zram.nix
   ];
-
-  hardware.cpu.amd.updateMicrocode = true;
-
-  hardware.nvidia = {
-    open = true;
-    powerManagement.finegrained = false;
-    prime = {
-      amdgpuBusId = "PCI:65:0:0";
-      nvidiaBusId = "PCI:01:0:0";
-      offload = {
-        enable = true;
-        enableOffloadCmd = true; # command: nvidia-offload
-      };
-    };
-  };
 
   boot = {
     blacklistedKernelModules = [ "nouveau" ];
@@ -81,7 +67,29 @@ in
       "net.ipv4.tcp_fastopen" = 3;
       "net.ipv4.tcp_slow_start_after_idle" = 0;
     };
+    #+----- NAS Book Backup Mount ---------------
+    supportedFilesystems = [ "nfs" ];
   };
+
+  systemd.tmpfiles.rules = [
+    "d /nas 0755 root root -"
+  ];
+
+  hardware.cpu.amd.updateMicrocode = true;
+
+  hardware.nvidia = {
+    open = true;
+    powerManagement.finegrained = false;
+    prime = {
+      amdgpuBusId = "PCI:65:0:0";
+      nvidiaBusId = "PCI:01:0:0";
+      offload = {
+        enable = true;
+        enableOffloadCmd = true; # command: nvidia-offload
+      };
+    };
+  };
+
 
   #+----- Logging & Crash Observability --------
   services.journald.settings.Journal = {
@@ -150,6 +158,7 @@ in
     printing.enable = true; # Printing
     resolved.enable = true; # DNS
     supergfxd.enable = false; # Disabled: conflicts with PRIME offload & forces dGPU RTD3 while driving HDMI
+    udisks2.enable = true; # Auto-mount USB devices (Kobo, etc.)
     udev = {
       enable = true;
       extraRules = ''

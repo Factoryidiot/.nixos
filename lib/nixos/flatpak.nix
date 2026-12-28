@@ -21,9 +21,9 @@ in
       };
     };
     packages = [
+      "com.github.tchx84.Flatseal"
       "io.github.kolunmi.Bazaar"
       "md.obsidian.Obsidian"
-      "com.github.tchx84.Flatseal"
     ];
     remotes = [{
       name = "flathub";
@@ -31,8 +31,6 @@ in
     }];
   };
 
-  #+----- Impermanence Persistence -------------
-  # Modular persistence: persist Flatpak system runtimes and per-user application state
   environment.persistence."/persistent" = {
     directories = [
       "/var/lib/flatpak"

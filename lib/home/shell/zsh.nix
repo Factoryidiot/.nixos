@@ -16,6 +16,17 @@
 
     dotDir = "${config.home.homeDirectory}/.config/zsh";
 
+    # zsh selects vi mode when $EDITOR/$VISUAL contains the substring "vi"
+    # (nvim/vim qualify). That makes /etc/zinputrc install its Delete/Home/End/
+    # PgUp/PgDn bindings into the viins keymap. Forcing the emacs keymap here
+    # (in .zshenv, before /etc/zshrc runs) puts them in the active keymap, so the
+    # keys work and ~ no longer flips the prompt into vi command mode.
+    envExtra = ''
+      if [[ -o interactive ]]; then
+        bindkey -e
+      fi
+    '';
+
     history = {
       ignoreAllDups = true;
       path = "${config.programs.zsh.dotDir}/.zsh_history";
@@ -46,11 +57,6 @@
     };
 
     initContent = ''
-      # zsh selects vi mode when $EDITOR/$VISUAL contains the substring "vi"
-      # (nvim/vim qualify), which hijacks ~ and normal typing in vi command mode.
-      # Force emacs-style line editing regardless of EDITOR.
-      bindkey -e
-
       # Edit current command line in $EDITOR (nvim)
       autoload -Uz edit-command-line
       zle -N edit-command-line

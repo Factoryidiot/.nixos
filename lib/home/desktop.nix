@@ -18,7 +18,6 @@
 
   home.packages = with pkgs; [
     #+----- Audio & Media ------------------------
-    ani-cli # Cli tool to browse and play anime
     imv # Powerful Wayland image viewer
     pamixer # Audio control
     playerctl # CMD-Line to control media players

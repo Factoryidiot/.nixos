@@ -4,15 +4,13 @@
 }:
 
 {
-  # Thunderbolt and USB4 device authorization daemon
+  # Thunderbolt and USB4 device authorisation daemon
   services.hardware.bolt.enable = true;
 
   environment.systemPackages = with pkgs; [
     bolt # Provides boltctl for listing and enrolling Thunderbolt/USB4 devices
   ];
 
-  #+----- Impermanence Persistence -------------
-  # Modular persistence: persist enrolled Thunderbolt/USB4 devices and keys
   environment.persistence."/persistent" = {
     directories = [
       "/var/lib/boltd"
