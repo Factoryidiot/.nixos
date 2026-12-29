@@ -1,11 +1,8 @@
 # ./lib/nixos/maintenance.nix
 { lib
-, specialArgs
+, username
 , ...
 }:
-let
-  inherit (specialArgs) username;
-in
 {
   # Fast shutdown and logout (prevents waiting 90s for lingering background daemons)
   systemd.settings.Manager = {

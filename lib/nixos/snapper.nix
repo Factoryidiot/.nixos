@@ -1,10 +1,7 @@
 # ./lib/nixos/snapper.nix
-{ specialArgs
+{ username
 , ...
 }:
-let
-  inherit (specialArgs) username;
-in
 {
   services.snapper = {
     configs."persistent" = {
