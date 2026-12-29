@@ -45,7 +45,6 @@
       directories = [
         ".dotfiles"
         ".nixos"
-
         {
           directory = ".ssh";
           mode = "0700";
