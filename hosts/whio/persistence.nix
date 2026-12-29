@@ -53,6 +53,7 @@
 
         # misc
         ".config/pulse"
+        ".config/incus"
         ".pki"
 
         # cloud native
