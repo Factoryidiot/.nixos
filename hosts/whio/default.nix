@@ -1,11 +1,9 @@
 # ./hosts/whio/default.nix
 { pkgs
-, specialArgs
+, hostname
+, username
 , ...
 }:
-let
-  inherit (specialArgs) hostname username;
-in
 {
 
   imports = [

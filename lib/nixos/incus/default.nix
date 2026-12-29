@@ -12,7 +12,14 @@
     ./unbound.nix
   ];
 
+  environment.persistence."/persistent" = {
+    directories = [
+      "/var/lib/incus"
+    ];
+  };
+
   networking.firewall.allowedTCPPorts = [ 8443 ];
+
   users.users.${username}.extraGroups = [ "incus-admin" ]; # Add user to incus-admin group
 
   virtualisation.incus = {
@@ -54,14 +61,6 @@
       ];
     };
 
-  };
-
-  #+----- Impermanence Persistence -------------
-  # Modular persistence: persist Incus containers, VMs, networks, and storage pools
-  environment.persistence."/persistent" = {
-    directories = [
-      "/var/lib/incus"
-    ];
   };
 
 }
