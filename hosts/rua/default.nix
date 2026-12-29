@@ -1,12 +1,10 @@
 # ./hosts/rua/default.nix
-{ pkgs
+{ hostname
 , lib
-, specialArgs
+, pkgs
+, username 
 , ...
 }:
-let
-  inherit (specialArgs) hostname username;
-in
 {
 
   imports = [

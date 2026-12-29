@@ -1,11 +1,9 @@
 # ./hosts/tahi/default.nix
-{ lib
-, specialArgs
+{ hostname
+, lib
+, username
 , ...
 }:
-let
-  inherit (specialArgs) hostname username;
-in
 {
 
   imports = [
