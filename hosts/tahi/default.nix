@@ -22,7 +22,7 @@
     ../../lib/nixos/zram.nix
 
     #+----- Incus virtualisation ------------------
-    ../../lib/nixos/incus
+    ../../lib/nixos/incus.nix
 
     #+----- Monitoring & Hub ---------------------
     ../../lib/nixos/monitoring.nix
