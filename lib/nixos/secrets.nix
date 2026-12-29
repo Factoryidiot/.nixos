@@ -2,12 +2,9 @@
 { config
 , inputs
 , lib
-, specialArgs
+, username
 , ...
 }:
-let
-  inherit (specialArgs) username;
-in
 {
   imports = [
     inputs.agenix.nixosModules.default
@@ -34,8 +31,6 @@ in
     };
   };
 
-  #+----- Impermanence Persistence -------------
-  # Modular persistence: persist Agenix keys and decryption state
   environment.persistence."/persistent" = {
     directories = [
       "/etc/agenix"
