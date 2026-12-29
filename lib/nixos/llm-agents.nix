@@ -1,11 +1,8 @@
 # ./lib/nixos/llm-agents.nix
 { pkgs
-, specialArgs ? { }
+, username
 , ...
 }:
-let
-  inherit (specialArgs) username;
-in
 {
 
   # Pi settings and OpenRouter credential wiring for the primary user

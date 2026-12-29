@@ -1,11 +1,7 @@
 { inputs
-, specialArgs ? { }
+, username
 , ...
-}:
-let
-  inherit (specialArgs) username;
-in
-{
+}: {
 
   imports = [
     inputs.nix-flatpak.nixosModules.nix-flatpak

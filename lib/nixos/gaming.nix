@@ -1,11 +1,8 @@
 # ./lib/nixos/gaming.nix
 { pkgs
-, specialArgs ? { }
+, username
 , ...
 }:
-let
-  inherit (specialArgs) username;
-in
 {
 
   # For vkBasalt, set per-game via launch options (e.g. in Steam) or Goverlay/MangoHud.

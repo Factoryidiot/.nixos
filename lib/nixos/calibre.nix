@@ -2,11 +2,10 @@
 { config
 , lib
 , pkgs
-, specialArgs
-, ... 
+, username
+, ...
 }:
 let
-  inherit (specialArgs) username;
 
   userHome = config.users.users.${username}.home;
   src = "${userHome}/Documents/Library/";

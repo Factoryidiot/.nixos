@@ -1,11 +1,7 @@
 { impermanence
-, specialArgs
+, username
 , ...
 }:
-let
-  # Destructure 'username' from the specialArgs passed from flake.nix
-  inherit (specialArgs) username;
-in
 {
 
   imports = [
