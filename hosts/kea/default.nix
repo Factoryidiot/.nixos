@@ -1,11 +1,9 @@
 # ./hosts/kea/default.nix
 { config
-, specialArgs
+, hostname
+, username
 , ...
 }:
-let
-  inherit (specialArgs) hostname username;
-in
 {
 
   imports = [

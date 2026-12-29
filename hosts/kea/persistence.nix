@@ -1,10 +1,7 @@
 { impermanence
-, specialArgs
+, username
 , ...
 }:
-let
-  inherit (specialArgs) username;
-in
 {
 
   imports = [
