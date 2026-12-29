@@ -5,9 +5,9 @@
 
   environment.systemPackages = with pkgs; [
     gptfdisk        # Provides sgdisk
-    smartmontools   # Check disk health/SMART data
     pciutils        # For lspci troubleshooting
     nfs-utils       # If you ever want to mount NFS
+    smartmontools   # Check disk health/SMART data
     zfs-autobackup  # Great for future off-site replication
   ];
 
